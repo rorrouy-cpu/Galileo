@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestras Vacaciones – Galileo 7° A</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ocean:#0b1e2d; --land:#1b3a28; --land-h:#22492f; --border:#2e6040;
+  --gold:#e8b84b;  --cyan:#4fc3e8; --coral:#e8480c;
+  --txt:#f0ead6;   --dim:#7aafcc;
+}
+html,body{width:100%;min-height:100%;background:var(--ocean);color:var(--txt);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+
+/* ── HEADER ── */
+header{text-align:center;padding:1.3rem 1rem .9rem}
+header h1{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,4vw,2.1rem);font-weight:900;color:var(--gold);letter-spacing:.03em}
+header p{font-size:.78rem;color:var(--dim);margin-top:4px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ── MAP ── */
+#map-wrap{
+  width:100%;max-width:760px;margin:0 auto;
+  position:relative;
+  /* clip so panned map doesn't bleed outside */
+  overflow:hidden;
+  border-radius:10px;
+  border:1px solid #1a3a50;
+}
+#map-wrap svg{width:100%;height:auto;display:block;cursor:grab}
+#map-wrap svg:active{cursor:grabbing}
+.country{fill:var(--land);stroke:var(--border);stroke-width:.6px;transition:fill .18s}
+.country:hover{fill:var(--land-h)}
+
+/* zoom controls */
+#zoom-btns{
+  position:absolute;top:10px;right:10px;
+  display:flex;flex-direction:column;gap:4px;
+  z-index:20;
+}
+.zoom-btn{
+  width:30px;height:30px;
+  background:rgba(11,30,45,.85);
+  border:1px solid #2a5070;
+  border-radius:6px;
+  color:var(--dim);
+  font-size:17px;line-height:1;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s;
+  user-select:none;
+}
+.zoom-btn:hover{background:#1a3a52;color:var(--gold)}
+
+/* hint */
+#zoom-hint{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  font-size:.65rem;color:rgba(122,175,204,.55);
+  pointer-events:none;white-space:nowrap;
+  letter-spacing:.05em;
+}
+
+/* ── LEGEND ── */
+#legend{display:flex;justify-content:center;gap:1.2rem;padding:.5rem 1rem .9rem;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--dim);letter-spacing:.04em}
+.leg-dot{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.15);flex-shrink:0}
+
+/* ── PICKER PANEL (replaces floating radial — works regardless of zoom) ── */
+#picker-overlay{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(5,14,22,.65);
+  align-items:center;justify-content:center;padding:1rem;
+}
+#picker-overlay.active{display:flex}
+#picker-panel{
+  background:#0c1e2c;border:1px solid #1e4a60;border-radius:14px;
+  width:100%;max-width:380px;
+  box-shadow:0 12px 40px rgba(0,0,0,.8);
+  overflow:hidden;
+  animation:popIn .2s cubic-bezier(.34,1.56,.64,1) both;
+}
+#picker-header{
+  padding:.85rem 1.1rem .7rem;
+  background:linear-gradient(135deg,#112230,#0c1e2c);
+  border-bottom:1px solid #1a3a50;
+  position:relative;
+}
+#picker-place{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold)}
+#picker-sub{font-size:.72rem;color:var(--dim);margin-top:3px;letter-spacing:.05em}
+#picker-close-x{
+  position:absolute;top:10px;right:12px;
+  width:26px;height:26px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:#7aafcc;font-size:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s;
+}
+#picker-close-x:hover{background:var(--gold);color:#0b1e2d}
+#picker-list{padding:.5rem .6rem .65rem}
+.picker-item{
+  display:flex;align-items:center;gap:12px;
+  padding:.6rem .7rem;
+  border-radius:9px;
+  cursor:pointer;
+  transition:background .14s;
+  border:1px solid transparent;
+  margin-bottom:3px;
+}
+.picker-item:last-child{margin-bottom:0}
+.picker-item:hover{background:#112230;border-color:#1e4a60}
+.picker-avatar{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:12px;color:#0b1e2d;
+  background:var(--cyan);
+}
+.picker-info{}
+.picker-autor{font-size:.88rem;font-weight:500;color:var(--txt)}
+.picker-titulo{font-size:.74rem;color:var(--dim);margin-top:1px;font-style:italic}
+.picker-arrow{margin-left:auto;color:#2a5070;font-size:14px;transition:color .14s}
+.picker-item:hover .picker-arrow{color:var(--gold)}
+
+/* ── POPUP ── */
+#overlay{
+  display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(5,14,22,.82);
+  align-items:center;justify-content:center;padding:1rem;
+}
+#overlay.active{display:flex}
+#popup{
+  background:#0c1e2c;border:1px solid #1e4a60;border-radius:14px;
+  width:100%;max-width:500px;max-height:82vh;
+  display:flex;flex-direction:column;
+  box-shadow:0 12px 48px rgba(0,0,0,.85),0 0 0 1px rgba(232,184,75,.1);
+  overflow:hidden;
+  animation:popIn .22s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+#popup-header{
+  padding:1rem 1.2rem .85rem;
+  background:linear-gradient(135deg,#112230,#0c1e2c);
+  border-bottom:1px solid #1a3a50;flex-shrink:0;position:relative;
+}
+#popup-author{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--gold);margin-bottom:2px}
+#popup-place{font-size:.74rem;color:var(--dim);letter-spacing:.06em}
+#popup-title{font-size:.87rem;font-style:italic;color:#9ed4f0;margin-top:5px}
+#popup-close-x{
+  position:absolute;top:10px;right:12px;
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:#7aafcc;font-size:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s;
+}
+#popup-close-x:hover{background:var(--gold);color:#0b1e2d}
+#popup-body{
+  padding:1rem 1.2rem;overflow-y:auto;flex:1;
+  font-size:.86rem;line-height:1.75;color:#cce4f4;white-space:pre-wrap;
+}
+#popup-body::-webkit-scrollbar{width:4px}
+#popup-body::-webkit-scrollbar-track{background:transparent}
+#popup-body::-webkit-scrollbar-thumb{background:#1e4a60;border-radius:2px}
+#popup-footer{padding:.6rem 1.2rem .75rem;border-top:1px solid #1a3a50;flex-shrink:0;display:flex;gap:8px}
+.popup-btn{
+  flex:1;padding:.45rem;border-radius:8px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;letter-spacing:.04em;
+  transition:background .15s,color .15s;
+}
+#popup-back{background:#0f2030;color:var(--dim);border:1px solid #1e4a60}
+#popup-back:hover{background:#1a3a52;color:var(--txt)}
+#popup-close{background:#112230;color:var(--dim);border:1px solid #1e4a60}
+#popup-close:hover{background:var(--gold);color:#0b1e2d}
+#popup-back{display:none}
+
+footer{text-align:center;padding:.6rem;font-size:.68rem;color:#2a5070;letter-spacing:.06em}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nuestras Vacaciones</h1>
+  <p>Galileo 7° A &nbsp;·&nbsp; tocá cada punto para leer · scroll o botones para hacer zoom</p>
+</header>
+
+<div id="map-wrap">
+  <!-- SVG injected by D3 -->
+  <div id="zoom-btns">
+    <button class="zoom-btn" id="btn-zoomin"  title="Acercar">+</button>
+    <button class="zoom-btn" id="btn-zoomout" title="Alejar">−</button>
+    <button class="zoom-btn" id="btn-reset"   title="Resetear" style="font-size:12px">⌂</button>
+  </div>
+  <div id="zoom-hint">scroll · pinch · arrastrar</div>
+</div>
+
+<div id="legend">
+  <div class="leg"><div class="leg-dot" style="background:#e8b84b"></div>1 narración</div>
+  <div class="leg"><div class="leg-dot" style="background:#e8480c"></div>2–4 narraciones</div>
+  <div class="leg"><div class="leg-dot" style="background:#4fc3e8"></div>5+ narraciones</div>
+</div>
+
+<footer>14 narraciones · 10 destinos · Galileo Séptimo A · 2025–2026</footer>
+
+<!-- PICKER (multi-story selector) -->
+<div id="picker-overlay">
+  <div id="picker-panel">
+    <div id="picker-header">
+      <button id="picker-close-x" onclick="closePicker()" aria-label="Cerrar">✕</button>
+      <div id="picker-place"></div>
+      <div id="picker-sub">Elegí una narración para leer</div>
+    </div>
+    <div id="picker-list"></div>
+  </div>
+</div>
+
+<!-- POPUP -->
+<div id="overlay">
+  <div id="popup">
+    <div id="popup-header">
+      <button id="popup-close-x" onclick="closePopup()" aria-label="Cerrar">✕</button>
+      <div id="popup-author"></div>
+      <div id="popup-place"></div>
+      <div id="popup-title"></div>
+    </div>
+    <div id="popup-body"></div>
+    <div id="popup-footer">
+      <button class="popup-btn" id="popup-back"  onclick="backToPicker()">← Volver</button>
+      <button class="popup-btn" id="popup-close" onclick="closePopup()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const narrativas = [
+  { id:"parque-ute", lugar:"Parque de la UTE, Uruguay", lat:-33.50, lon:-56.30,
+    relatos:[
+      { autor:"Juani", titulo:"Paseo de fin de año 2025",
+        texto:`Un martes 11 de noviembre de 2025 llegamos a la plaza Artigas a las 8 am aproximadamente y salimos a las 8:40 am. Llegamos al hotel a las 10am, nos fuimos hacia la recepción, esperamos 20 minutos, y después pusimos nuestras cosas en la habitación. Posterior a eso nos fuimos a jugar al fútbol, nos divertimos, nos cansamos un poco, después fuimos a almorzar. Yo comí un pollo con papas. Dsp de comer exploramos el hotel y lo penúltimo que hicimos fue ir al parque a jugar un poco y lo último fue ir a un 'cine'.
+
+En el segundo día comimos bastante helado y dsp nos fuimos a jugar al fútbol con unos chicos de otras escuelas y dsp fuimos a las piscinas, tuvimos como una hora. Dsp de las piscinas nos fuimos a unos toboganes que estuvimos como 1:30 aprox, dsp nos comimos unas gomitas que nos había regalado la mae y dsp merendamos y nos fuimos a jugar al fútbol otra vez. Casi nos pegan una patada a mí y al Santi pero nos arreglamos y pudimos ganar. Un niño se enojó y nos dijo "¿qué te pasa salame?" y justo vino la directora de la escuela de ellos porque había un niño que se sentía mal. Después nos fuimos a comer alguito y volvimos hacia la plaza Artigas.` },
+      { autor:"Gonzalo", titulo:"Parque UTE",
+        texto:`Un día tranquilo, el 11 de noviembre de 2025, fuimos toda la clase de sexto al PARQUE UTE. Nos subimos en la Plaza Artigas a una camioneta que nos llevó al Parque UTE; en el viaje conversamos y nos divertimos. Luego de llegar fuimos a hacer el check in, pasamos un rato en las habitaciones y fuimos a comer, el menú eran ravioles o pollo frito.
+
+Luego de comer jugamos en las canchas de fútbol, vóley, tenis, básquetbol y ping pong, también fuimos a las piscinas termales del parque. Ya llegada la noche fuimos a cenar y vimos una película sobre brujas y hechizos; a continuación fuimos a dormir y prepararnos para el 2do día.
+
+Al otro día nos despertamos y fuimos a desayunar, eran bizcochos y café. Luego fuimos a jugar al fútbol, después nos metimos a unas piscinas donde había toboganes gigantes y piscinas de diferentes tamaños. Luego de meternos a la piscina fuimos a almorzar.` },
+      { autor:"Agustín", titulo:"Viaje Parque de la UTE",
+        texto:`Salimos a las 9 am de la Plaza de Artigas en una camioneta; en el viaje comimos gomitas, papitas, tomamos refrescos y jugos, escuchamos música y miramos TikToks.
+
+Llegamos y había mucha gente. Conseguimos las 3 habitaciones, elegimos grupos y después fuimos a jugar al fútbol, fuimos a almorzar y luego volvimos a la cancha. Pasamos como 4 horas jugando y después fuimos a cenar y luego a dormir.
+
+Al día siguiente desayunamos bizcochos con café con leche, luego fuimos a las habitaciones, nos quedamos jugando con los celulares, nos cambiamos y fuimos a almorzar. Después fuimos a la piscina caliente, luego queríamos ir a las frías porque había toboganes, fuimos y nos divertimos una banda. Luego fuimos a jugar al fútbol; después de una hora llegó una escuela, jugamos contra ellos que eran como 50 y le ganamos 3 a 3. Luego querían pelear pero lo arreglamos hablando, después nos fuimos.` },
+      { autor:"Santi", titulo:"Parque de la UTE",
+        texto:`Empezamos en la Plaza Artigas a las 9 AM esperando el transporte, mientras nos dieron unas remeras de la POMO. Llegó y nos fuimos, fue un viaje de 1 hora; en el viaje jugamos, reímos y nos divertimos. Llegamos y lo primero que hicimos fue elegir habitaciones.
+
+Después fuimos a jugar fútbol contra una escuela y les ganamos. Al rato fuimos a merendar, la comida no era rica. Después fuimos a la piscina climatizada y después jugamos al fútbol; jugamos al 25. Volvimos, cenamos y fuimos al cine, vimos una película de terror. Nos fuimos a dormir y nos dormimos a las 4 AM.
+
+Nos despertamos y fuimos a merendar, la comida no era rica, y fuimos a jugar fútbol. Fuimos a almorzar. Fuimos a las piscinas con toboganes, estuvo muy divertido. Y por último jugamos al fútbol contra una escuela, les ganamos y nos fuimos a casa.` },
+      { autor:"Benja", titulo:"Parque de la UTE",
+        texto:`El 29 del 11 del 2025 llegué a lo que iba a ser uno de los días más importantes de mi vida y también uno de los peores. Llegué en una camioneta con una madre que se quedaba con nosotros, junto con 3 más: 2 madres y 2 padres.
+
+Después de ver las camas nos cambiamos y nos fuimos a jugar al fútbol hasta que nos aburrimos, y nos cambiamos para la piscina. Nos tiramos de los toboganes una y otra vez y pasó lo peor: los padres nos llamaron para cambiarnos e ir a comer; comimos milanesa con puré, estaba cruda, ja ja. Fuimos al kiosquito, compramos helado y había unas maquinitas, ping pong y juegos de baile.
+
+Después nos pusimos facha y fuimos a un baile medio raro; también teníamos la opción de ver una película, pero decidimos el baile. El baile no estuvo tan bueno y nos volvimos a las habitaciones, nos dormimos.
+
+Al día siguiente nos levantamos a las 10 los varones, las niñas a las 12. Después desayunamos bizcochos con chocolatada y decidimos ir a jugar al fútbol, vóley, manchado, y una caminata. Se hizo de noche y… nos fuimos, nos despedimos y bye.` }
+    ]
+  },
+  { id:"sierra-animas", lugar:"C.E.C.R.U – Sierra de las Ánimas, Uruguay", lat:-34.48, lon:-55.48,
+    relatos:[
+      { autor:"Lucía Barrios", titulo:"El C.E.C.R.U",
+        texto:`Un 29 de mayo, alrededor de las 7:30 a.m salí de mi casa, ya que a las 8:00 a.m teníamos que estar en el C.E.C.R.U.
+
+Cuando llegamos al lugar, pasamos al comedor y desayunamos pan con chocolatada. Luego dejamos las mochilas en los cuartos. Después las "maestras" nos propusieron juegos. Al principio claramente todos teníamos un poco de vergüenza. Cerca de las 12:00 p.m almorzamos fideos con tuco.
+
+Cuando terminamos nos fuimos a un espacio cercado que tenía patos, a los cuales le dimos de comer; nos reímos porque empezaron a perseguir a una compañera. Fuimos a una sala de herramientas antiguas, hicimos una actividad con los nombres de los árboles, y asimismo subimos la sierra de las Ánimas.
+
+A la noche, después de cenar, le golpeamos la puerta al cuarto de los varones. A las 11:00 p.m nos acostamos y una maestra nos leyó un cuento. Al otro día nos despertamos, guardamos las cosas, desayunamos y nuestros padres nos vinieron a buscar.` }
+    ]
+  },
+  { id:"bariloche", lugar:"Bariloche, Argentina", lat:-41.13, lon:-71.30,
+    relatos:[
+      { autor:"Pía Fierro", titulo:"Mis vacaciones en Bariloche",
+        texto:`El 15 de febrero de 2026 a las 7 am me subí a un ómnibus en la terminal. Me tocó el asiento 11 y yo iba sola, adelante iban mi padre y mi madre. Más tarde nos dieron café y una caja con alfajorcitos y sándwiches.
+
+Alrededor de las 6 pm llegamos a la aduana Argentina-Uruguay. En la noche, en el ómnibus había una película. Después bajamos en una estación de servicio.
+
+Al día siguiente llegamos alrededor de las 14hs al hotel en Bariloche. En la tarde fuimos a ver el carnaval y a comprar chocolate.
+
+El martes fuimos al cerro Campanario. Subimos en una aerosilla y arriba saqué fotos, después bajamos también en aerosillas.
+
+El miércoles fuimos al cerro Catedral, subimos y bajamos en teleférico y en aerosillas. Había un poquito de nieve porque la semana anterior había nevado.
+
+Al siguiente día fuimos a San Martín de los Andes y miramos los 7 lagos. El viernes fue mi cumpleaños y fuimos a Puerto Blest en barco.
+
+El sábado estábamos de regreso a las 7 am. Por la noche paramos en un restaurante y comimos pollo. El domingo estábamos en Uruguay a las 14:00 hs.` }
+    ]
+  },
+  { id:"buenos-aires", lugar:"Buenos Aires, Argentina", lat:-34.61, lon:-58.37,
+    relatos:[
+      { autor:"Luana", titulo:"Buenos Aires",
+        texto:`¡Hola! Hoy les voy a contar sobre mi viaje a Buenos Aires. Todo comenzó en mi cumple en junio: mi mamá me preguntó si quería "cumple o viaje" y le dije viaje. Desde ahí empezó esta aventura en setiembre del 2025.
+
+El 24 de setiembre con mamá nos fuimos a la terminal de Piriápolis para ir a Montevideo y subimos a la excursión. La guía se llama Paty.
+
+En el primer día fuimos a Temaikén, vimos muchos animales y lo recorrimos en dos horas. Nos fuimos para el hotel en Buenos Aires, el cual me gustó mucho. En la noche fuimos a comprar regalos y a cenar.
+
+Al otro día recorrimos la ciudad con Leonardo —el papá de Julia, una amiga que hice en el viaje— y mi mamá. Comimos en Mc Donald's, hicimos compras, luego nos fuimos a San Clemente del Tuyú.
+
+Al levantarnos fuimos a comprar unas capas porque llovía para poder ir a Mundo Marino. En algunas atracciones no se pudo disfrutar todo, en otras sí. Vimos varios shows de animales.
+
+Luego fuimos al Parque de la Costa. Decidimos ir a la casa de las momias, después nos subimos a una montaña rusa, a un pulpo giratorio y al barco pirata.
+
+Finalmente partimos a Uruguay. ¡Disfruté mucho el viaje! ¡FIN!` },
+      { autor:"Máximo", titulo:"Escala en Buenos Aires",
+        texto:`Eran vacaciones de julio y mis padres habían decidido irse a Mendoza con familias amigas. Pero primero: pasar cuatro días en Buenos Aires.
+
+Cuando llegamos tomamos un taxi y fuimos a la casa que habíamos alquilado. Los siguientes tres días los pasamos visitando muchos lugares. Al cuarto día, después de almorzar, fuimos al aeropuerto para ir a Mendoza. Desde ese momento todo fue de Guatemala a Guatepeor: si nos íbamos a las 5:00 pm, salimos a las 8:00 pm.
+
+Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. El camino estaba hasta los topes de camiones, aunque yo estaba dormido y esto me lo contaron mis padres. Llegamos alrededor de la 1:00 am.` }
+    ]
+  },
+  { id:"mendoza", lugar:"Mendoza, Argentina", lat:-32.89, lon:-68.84,
+    relatos:[
+      { autor:"Máximo", titulo:"Mendoza",
+        texto:`Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. Llegamos alrededor de la 1:00 am.
+
+Al día siguiente la ventana de un auto estaba rota. Eso no nos detuvo para ir a esquiar y visitar el Aconcagua. Ese mismo día fuimos a la ciudad de Mendoza a dormir y reparar el vidrio del auto. El día siguiente paseamos por la ciudad y luego nos fuimos a la última casa; en el camino visitamos un salar gigante y una represa muy grande.
+
+La casa era en un barrio privado. Esa noche hicieron -4 grados. Nos tomamos un avión hacia Buenos Aires, luego un buque y llegamos a nuestro querido Uruguay.` }
+    ]
+  },
+  { id:"cabo-polonio", lugar:"Cabo Polonio, Uruguay", lat:-34.40, lon:-53.78,
+    relatos:[
+      { autor:"Milena", titulo:"Cabo Polonio",
+        texto:`Hola, yo hoy les voy a contar de Cabo Polonio, ese lugar a mí me pareció muy lindo. En Cabo Polonio se puede quedar para algunas horas pero también para algunos días.
+
+Cabo Polonio es como una ciudad chiquita, muy cerca del mar. Hay muchos animales que en otros lugares no hay; capaz que alguna vez vas a ver alguna ballena si vas. Para mí cada vez que fui fue muy linda y divertida. Hay muchos restoranes y es muy lindo para ir alguna vez.
+
+Saludos.` }
+    ]
+  },
+  { id:"jardin-botanico", lugar:"Jardín Botánico, Montevideo", lat:-34.895, lon:-56.168,
+    relatos:[
+      { autor:"Lev", titulo:"Mi primera visita al Jardín Botánico",
+        texto:`Cuando mis padres y yo llegamos al parque por primera vez, yo tenía apenas 7 años (la última vez que estuve allí fue a los 12). Al principio, nos dedicamos a explorar todas las plantaciones; caminamos entre árboles de todo tipo y aprendimos sobre la naturaleza del lugar.
+
+Después de recorrer los senderos, entramos al museo que está dentro del parque, donde nos mostraron muchísimas cosas interesantes sobre la flora y la historia del jardín. Para terminar el día de la mejor manera, fuimos a los juegos en el área recreativa. Allí conocí a un niño, nos hicimos amigos, aunque fue solo por ese día, pero la pasamos muy bien.` }
+    ]
+  },
+  { id:"solis", lugar:"Arenisca, Solís, Uruguay", lat:-34.70, lon:-55.35,
+    relatos:[
+      { autor:"Marcelo", titulo:"El viaje fuera de casa que se prenda fuego",
+        texto:`Hola, soy Marcelo. Hace tiempo con mi familia estábamos planeando ir a Arenisca (en Solís). Finalmente llegó el momento. Me levanté y me cambié, subí las pelotas a la camioneta y la ropa; luego mi padre y yo fuimos a buscar a mis amigos. Nos subimos con mi familia y nos fuimos.
+
+Cuando llegamos nos dieron las llaves de la casa en donde nos íbamos a quedar, nos aprontamos el desayuno y nos mostraron los cuartos. Me cambié para las piscinas y nos fuimos. Después de salir había un viento re fuerte; después nos fuimos.` }
+    ]
+  },
+  { id:"santa-teresa", lugar:"Camping Santa Teresa, Uruguay", lat:-33.97, lon:-53.53,
+    relatos:[
+      { autor:"Valentino Bonilla", titulo:"Santa Teresa",
+        texto:`Bueno, el lugar que les voy a decir está muy bueno para ir en familia: el camping Santa Teresa. Se puede ir por el día o quedarte los días que quieras; el por día sin agua y sin luz vale $200 y con agua y luz vale $250.
+
+Para casas rodantes lo mejor son las parcelas con agua y luz, y para la gente que viene en carpa tienen duchas públicas y les sirve cualquier parcela. Muy recomendable; en febrero vino No te va a gustar, la entrada fue gratis. En Santa Teresa hay como 300 parcelas con agua y luz, y sin agua y sin luz hay aproximadamente 1800 parcelas.
+
+Hay restaurante, playa, zoológico y muchas cosas más. Lo malo es que queda a 40 minutos del Chuy, donde podrías hacer las compras diarias.` }
+    ]
+  },
+  { id:"laderas-cerro", lugar:"Laderas del Cerro (parque acuático)", lat:-34.845, lon:-56.245,
+    relatos:[
+      { autor:"Victoria", titulo:"Viaje de fin de año a Laderas del Cerro",
+        texto:`Nos levantamos a las 7:00 am. Nos lavamos la cara y los dientes, desayunamos y esperamos a que nos vinieran a buscar. Una vez que llegamos al parque acuático esperamos 30 minutos a que nos atendieran. Encontramos un lugar, dejamos las cosas y nos fuimos a jugar a las piscinas.
+
+Jugamos en los toboganes acuáticos, usamos las pistolas de agua y las pelotas. Luego de 1 hora nos llamaron a almorzar; después volvimos a jugar y a un amigo se le salió el parche de insulina.
+
+Finalmente nos llamaron a merendar, le cantamos el feliz cumpleaños a 2 compañeros, recogimos las cosas y nos fuimos a nuestras casas a las 6:00 pm. Es un lugar muy lindo para pasar el día.` }
+    ]
+  }
+];
+
+/* ══════════════════════════════════════════
+   SVG + PROJECTION
+══════════════════════════════════════════ */
+const W = 700, H = 860;
+
+const svg = d3.select("#map-wrap")
+  .insert("svg", ":first-child")          // insert before the zoom-btns div
+  .attr("viewBox", `0 0 ${W} ${H}`)
+  .attr("preserveAspectRatio", "xMidYMid meet");
+
+svg.append("rect").attr("width", W).attr("height", H).attr("fill", "#0b1e2d");
+
+const proj = d3.geoMercator()
+  .center([-60, -15])
+  .scale(480)
+  .translate([W / 2, H / 2]);
+
+const pathGen = d3.geoPath().projection(proj);
+
+/* ── Root group that zoom will transform ── */
+const rootG = svg.append("g").attr("class", "root");
+
+/* ── Pins group sits INSIDE rootG so it moves with zoom,
+       but we counter-scale pins so they stay the same visual size ── */
+const mapG  = rootG.append("g").attr("class", "map-layer");
+const pinsG = rootG.append("g").attr("class", "pins-layer");
+
+/* ══════════════════════════════════════════
+   D3 ZOOM  (scroll / pinch / drag)
+══════════════════════════════════════════ */
+let currentK = 1; // track current scale
+
+const zoom = d3.zoom()
+  .scaleExtent([1, 12])
+  .on("zoom", (event) => {
+    const t = event.transform;
+    currentK = t.k;
+    rootG.attr("transform", t);
+    // Counter-scale all pin groups so they remain the same visual size
+    pinsG.selectAll(".pin-group").each(function() {
+      const pg = d3.select(this);
+      // Re-apply the original translate but scale the internals inversely
+      const [px, py] = pg.datum();
+      pg.attr("transform", `translate(${px},${py}) scale(${1/currentK})`);
+    });
+  });
+
+svg.call(zoom)
+  // prevent default scroll-to-zoom from scrolling the page when over the map
+  .on("wheel.zoom", function(event) {
+    event.preventDefault();
+    zoom.wheelDelta(event)(event);
+  }, { passive: false });
+
+/* Zoom buttons */
+document.getElementById("btn-zoomin").addEventListener("click", () => {
+  svg.transition().duration(300).call(zoom.scaleBy, 1.6);
+});
+document.getElementById("btn-zoomout").addEventListener("click", () => {
+  svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6);
+});
+document.getElementById("btn-reset").addEventListener("click", () => {
+  svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity);
+});
+
+/* ══════════════════════════════════════════
+   LOAD MAP
+══════════════════════════════════════════ */
+const SA = new Set(["032","068","076","152","170","218","328","600","604","740","858","862","254"]);
+
+fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+  .then(r => r.json())
+  .then(world => {
+    const countries = topojson.feature(world, world.objects.countries);
+    const sa = countries.features.filter(f => SA.has(String(f.id).padStart(3, "0")));
+
+    // Graticule
+    const grat = d3.geoGraticule().step([10, 10]);
+    mapG.append("path").datum(grat())
+      .attr("d", pathGen)
+      .attr("fill", "none")
+      .attr("stroke", "rgba(255,255,255,0.04)")
+      .attr("stroke-width", 0.5);
+
+    // Country fills
+    mapG.append("g").selectAll("path").data(sa).join("path")
+      .attr("class", "country").attr("d", pathGen);
+
+    // Internal borders
+    mapG.append("path")
+      .datum(topojson.mesh(world, world.objects.countries,
+        (a, b) => a !== b &&
+          SA.has(String(a.id).padStart(3, "0")) &&
+          SA.has(String(b.id).padStart(3, "0"))))
+      .attr("d", pathGen)
+      .attr("fill", "none")
+      .attr("stroke", "#2e6040")
+      .attr("stroke-width", 0.5);
+
+    buildPins();
+  })
+  .catch(() => {
+    mapG.append("text")
+      .attr("x", W / 2).attr("y", H / 2)
+      .attr("text-anchor", "middle")
+      .attr("fill", "#e8b84b").attr("font-size", 15)
+      .text("Error al cargar el mapa. Verificá tu conexión.");
+  });
+
+/* ══════════════════════════════════════════
+   PINS
+   Each pin-group stores [px,py] as its datum
+   so the zoom handler can re-apply transform
+══════════════════════════════════════════ */
+const AVATAR_COLORS = ["#4fc3e8","#e8b84b","#e8480c","#6dd49a","#c97ef5","#f07c7c"];
+
+function buildPins() {
+  narrativas.forEach((loc, li) => {
+    const [px, py] = proj([loc.lon, loc.lat]);
+    const n = loc.relatos.length;
+    const r = n >= 5 ? 14 : n > 1 ? 12 : 10;
+    const baseColor = n >= 5 ? "#4fc3e8" : n > 1 ? "#e8480c" : "#e8b84b";
+
+    const pg = pinsG.append("g")
+      .datum([px, py])                          // store coords for zoom re-scale
+      .attr("class", "pin-group")
+      .attr("transform", `translate(${px},${py})`);  // scale(1) initially
+
+    // Glow ring
+    pg.append("circle").attr("r", r + 7).attr("fill", baseColor).attr("opacity", 0.13);
+
+    // Main circle
+    const circle = pg.append("circle")
+      .attr("r", r)
+      .attr("fill", baseColor)
+      .attr("stroke", "#0b1e2d")
+      .attr("stroke-width", 1.8);
+
+    // Label
+    pg.append("text")
+      .attr("font-family", "'DM Sans',sans-serif")
+      .attr("font-size", n > 1 ? 10 : 14)
+      .attr("font-weight", "700")
+      .attr("fill", "#0b1e2d")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "central")
+      .attr("pointer-events", "none")
+      .attr("user-select", "none")
+      .text(n > 1 ? n : "•");
+
+    // Hover — only fill, no transform change
+    pg.style("cursor", "pointer")
+      .on("mouseenter", () => circle.attr("fill", lighten(baseColor, 55)))
+      .on("mouseleave", () => circle.attr("fill", baseColor));
+
+    // Click
+    pg.on("click", function(event) {
+      event.stopPropagation();
+      if (n === 1) {
+        showPopup(loc.relatos[0], loc.lugar, null);
+      } else {
+        showPicker(loc);
+      }
+    });
+  });
+}
+
+function lighten(hex, amt) {
+  const v = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, ((v >> 16) & 0xff) + amt);
+  const g = Math.min(255, ((v >> 8)  & 0xff) + amt);
+  const b = Math.min(255, ( v        & 0xff) + amt);
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ══════════════════════════════════════════
+   PICKER  — simple panel overlay, no coords needed
+   Works perfectly regardless of zoom/pan state
+══════════════════════════════════════════ */
+let activePicker = null;
+
+function showPicker(loc) {
+  activePicker = loc;
+  document.getElementById("picker-place").textContent = "📍 " + loc.lugar;
+  const list = document.getElementById("picker-list");
+  list.innerHTML = "";
+
+  loc.relatos.forEach((rel, i) => {
+    const color = AVATAR_COLORS[i % AVATAR_COLORS.length];
+    const initials = rel.autor.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
+    const item = document.createElement("div");
+    item.className = "picker-item";
+    item.innerHTML = `
+      <div class="picker-avatar" style="background:${color}">${initials}</div>
+      <div class="picker-info">
+        <div class="picker-autor">${rel.autor}</div>
+        <div class="picker-titulo">${rel.titulo}</div>
+      </div>
+      <div class="picker-arrow">›</div>`;
+
+    item.addEventListener("click", () => {
+      closePicker();
+      showPopup(rel, loc.lugar, loc);
+    });
+    list.appendChild(item);
+  });
+
+  document.getElementById("picker-overlay").classList.add("active");
+}
+
+function closePicker() {
+  document.getElementById("picker-overlay").classList.remove("active");
+}
+
+document.getElementById("picker-overlay").addEventListener("click", function(e) {
+  if (e.target === this) closePicker();
+});
+
+/* ══════════════════════════════════════════
+   POPUP  (z-index 600, above everything)
+══════════════════════════════════════════ */
+let popupSourceLoc = null;  // so "back" button can re-open picker
+
+function showPopup(rel, lugar, sourceLoc) {
+  popupSourceLoc = sourceLoc;
+  document.getElementById("popup-author").textContent = rel.autor;
+  document.getElementById("popup-place").textContent  = "📍 " + lugar;
+  document.getElementById("popup-title").textContent  = "✦ " + rel.titulo;
+  const body = document.getElementById("popup-body");
+  body.textContent = rel.texto;
+  body.scrollTop = 0;
+  // Show back button only if came from picker
+  document.getElementById("popup-back").style.display = sourceLoc ? "block" : "none";
+  document.getElementById("overlay").classList.add("active");
+}
+
+function closePopup() {
+  document.getElementById("overlay").classList.remove("active");
+  popupSourceLoc = null;
+}
+
+function backToPicker() {
+  closePopup();
+  if (popupSourceLoc) showPicker(popupSourceLoc);
+}
+
+document.getElementById("overlay").addEventListener("click", function(e) {
+  if (e.target === this) closePopup();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (document.getElementById("overlay").classList.contains("active")) {
+      closePopup();
+    } else {
+      closePicker();
+    }
+  }
+});
+</script>
+</body>
+</html>
