@@ -15,166 +15,61 @@
   --txt:#f0ead6;   --dim:#7aafcc;
 }
 html,body{width:100%;min-height:100%;background:var(--ocean);color:var(--txt);font-family:'DM Sans',sans-serif;overflow-x:hidden}
-
-/* ── HEADER ── */
 header{text-align:center;padding:1.3rem 1rem .9rem}
 header h1{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,4vw,2.1rem);font-weight:900;color:var(--gold);letter-spacing:.03em}
 header p{font-size:.78rem;color:var(--dim);margin-top:4px;letter-spacing:.08em;text-transform:uppercase}
-
-/* ── MAP ── */
-#map-wrap{
-  width:100%;max-width:760px;margin:0 auto;
-  position:relative;
-  /* clip so panned map doesn't bleed outside */
-  overflow:hidden;
-  border-radius:10px;
-  border:1px solid #1a3a50;
-}
+#map-wrap{width:100%;max-width:760px;margin:0 auto;position:relative;overflow:hidden;border-radius:10px;border:1px solid #1a3a50}
 #map-wrap svg{width:100%;height:auto;display:block;cursor:grab}
 #map-wrap svg:active{cursor:grabbing}
 .country{fill:var(--land);stroke:var(--border);stroke-width:.6px;transition:fill .18s}
 .country:hover{fill:var(--land-h)}
-
-/* zoom controls */
-#zoom-btns{
-  position:absolute;top:10px;right:10px;
-  display:flex;flex-direction:column;gap:4px;
-  z-index:20;
-}
-.zoom-btn{
-  width:30px;height:30px;
-  background:rgba(11,30,45,.85);
-  border:1px solid #2a5070;
-  border-radius:6px;
-  color:var(--dim);
-  font-size:17px;line-height:1;
-  cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:background .15s,color .15s;
-  user-select:none;
-}
+#zoom-btns{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;z-index:20}
+.zoom-btn{width:30px;height:30px;background:rgba(11,30,45,.85);border:1px solid #2a5070;border-radius:6px;color:var(--dim);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;user-select:none}
 .zoom-btn:hover{background:#1a3a52;color:var(--gold)}
-
-/* hint */
-#zoom-hint{
-  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
-  font-size:.65rem;color:rgba(122,175,204,.55);
-  pointer-events:none;white-space:nowrap;
-  letter-spacing:.05em;
-}
-
-/* ── LEGEND ── */
+#zoom-hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:.65rem;color:rgba(122,175,204,.5);pointer-events:none;white-space:nowrap;letter-spacing:.05em}
 #legend{display:flex;justify-content:center;gap:1.2rem;padding:.5rem 1rem .9rem;flex-wrap:wrap}
 .leg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--dim);letter-spacing:.04em}
 .leg-dot{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.15);flex-shrink:0}
-
-/* ── PICKER PANEL (replaces floating radial — works regardless of zoom) ── */
-#picker-overlay{
-  display:none;position:fixed;inset:0;z-index:500;
-  background:rgba(5,14,22,.65);
-  align-items:center;justify-content:center;padding:1rem;
-}
+/* PICKER */
+#picker-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(5,14,22,.65);align-items:center;justify-content:center;padding:1rem}
 #picker-overlay.active{display:flex}
-#picker-panel{
-  background:#0c1e2c;border:1px solid #1e4a60;border-radius:14px;
-  width:100%;max-width:380px;
-  box-shadow:0 12px 40px rgba(0,0,0,.8);
-  overflow:hidden;
-  animation:popIn .2s cubic-bezier(.34,1.56,.64,1) both;
-}
-#picker-header{
-  padding:.85rem 1.1rem .7rem;
-  background:linear-gradient(135deg,#112230,#0c1e2c);
-  border-bottom:1px solid #1a3a50;
-  position:relative;
-}
+#picker-panel{background:#0c1e2c;border:1px solid #1e4a60;border-radius:14px;width:100%;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.8);overflow:hidden;animation:popIn .2s cubic-bezier(.34,1.56,.64,1) both}
+#picker-header{padding:.85rem 1.1rem .7rem;background:linear-gradient(135deg,#112230,#0c1e2c);border-bottom:1px solid #1a3a50;position:relative}
 #picker-place{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold)}
 #picker-sub{font-size:.72rem;color:var(--dim);margin-top:3px;letter-spacing:.05em}
-#picker-close-x{
-  position:absolute;top:10px;right:12px;
-  width:26px;height:26px;border-radius:50%;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-  color:#7aafcc;font-size:12px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:background .15s,color .15s;
-}
+#picker-close-x{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#7aafcc;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
 #picker-close-x:hover{background:var(--gold);color:#0b1e2d}
 #picker-list{padding:.5rem .6rem .65rem}
-.picker-item{
-  display:flex;align-items:center;gap:12px;
-  padding:.6rem .7rem;
-  border-radius:9px;
-  cursor:pointer;
-  transition:background .14s;
-  border:1px solid transparent;
-  margin-bottom:3px;
-}
+.picker-item{display:flex;align-items:center;gap:12px;padding:.6rem .7rem;border-radius:9px;cursor:pointer;transition:background .14s;border:1px solid transparent;margin-bottom:3px}
 .picker-item:last-child{margin-bottom:0}
 .picker-item:hover{background:#112230;border-color:#1e4a60}
-.picker-avatar{
-  width:36px;height:36px;border-radius:50%;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  font-weight:600;font-size:12px;color:#0b1e2d;
-  background:var(--cyan);
-}
-.picker-info{}
+.picker-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;color:#0b1e2d}
+.picker-info{flex:1;min-width:0}
 .picker-autor{font-size:.88rem;font-weight:500;color:var(--txt)}
-.picker-titulo{font-size:.74rem;color:var(--dim);margin-top:1px;font-style:italic}
-.picker-arrow{margin-left:auto;color:#2a5070;font-size:14px;transition:color .14s}
+.picker-titulo{font-size:.74rem;color:var(--dim);margin-top:1px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker-arrow{color:#2a5070;font-size:14px;transition:color .14s;flex-shrink:0}
 .picker-item:hover .picker-arrow{color:var(--gold)}
-
-/* ── POPUP ── */
-#overlay{
-  display:none;position:fixed;inset:0;z-index:600;
-  background:rgba(5,14,22,.82);
-  align-items:center;justify-content:center;padding:1rem;
-}
+/* POPUP */
+#overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(5,14,22,.82);align-items:center;justify-content:center;padding:1rem}
 #overlay.active{display:flex}
-#popup{
-  background:#0c1e2c;border:1px solid #1e4a60;border-radius:14px;
-  width:100%;max-width:500px;max-height:82vh;
-  display:flex;flex-direction:column;
-  box-shadow:0 12px 48px rgba(0,0,0,.85),0 0 0 1px rgba(232,184,75,.1);
-  overflow:hidden;
-  animation:popIn .22s cubic-bezier(.34,1.56,.64,1) both;
-}
+#popup{background:#0c1e2c;border:1px solid #1e4a60;border-radius:14px;width:100%;max-width:500px;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.85),0 0 0 1px rgba(232,184,75,.1);overflow:hidden;animation:popIn .22s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
-#popup-header{
-  padding:1rem 1.2rem .85rem;
-  background:linear-gradient(135deg,#112230,#0c1e2c);
-  border-bottom:1px solid #1a3a50;flex-shrink:0;position:relative;
-}
+#popup-header{padding:1rem 1.2rem .85rem;background:linear-gradient(135deg,#112230,#0c1e2c);border-bottom:1px solid #1a3a50;flex-shrink:0;position:relative}
 #popup-author{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--gold);margin-bottom:2px}
 #popup-place{font-size:.74rem;color:var(--dim);letter-spacing:.06em}
 #popup-title{font-size:.87rem;font-style:italic;color:#9ed4f0;margin-top:5px}
-#popup-close-x{
-  position:absolute;top:10px;right:12px;
-  width:28px;height:28px;border-radius:50%;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-  color:#7aafcc;font-size:13px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:background .15s,color .15s;
-}
+#popup-close-x{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#7aafcc;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
 #popup-close-x:hover{background:var(--gold);color:#0b1e2d}
-#popup-body{
-  padding:1rem 1.2rem;overflow-y:auto;flex:1;
-  font-size:.86rem;line-height:1.75;color:#cce4f4;white-space:pre-wrap;
-}
+#popup-body{padding:1rem 1.2rem;overflow-y:auto;flex:1;font-size:.86rem;line-height:1.75;color:#cce4f4;white-space:pre-wrap}
 #popup-body::-webkit-scrollbar{width:4px}
 #popup-body::-webkit-scrollbar-track{background:transparent}
 #popup-body::-webkit-scrollbar-thumb{background:#1e4a60;border-radius:2px}
 #popup-footer{padding:.6rem 1.2rem .75rem;border-top:1px solid #1a3a50;flex-shrink:0;display:flex;gap:8px}
-.popup-btn{
-  flex:1;padding:.45rem;border-radius:8px;cursor:pointer;
-  font-family:'DM Sans',sans-serif;font-size:.82rem;letter-spacing:.04em;
-  transition:background .15s,color .15s;
-}
-#popup-back{background:#0f2030;color:var(--dim);border:1px solid #1e4a60}
+.popup-btn{flex:1;padding:.45rem;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;letter-spacing:.04em;transition:background .15s,color .15s}
+#popup-back{background:#0f2030;color:var(--dim);border:1px solid #1e4a60;display:none}
 #popup-back:hover{background:#1a3a52;color:var(--txt)}
 #popup-close{background:#112230;color:var(--dim);border:1px solid #1e4a60}
 #popup-close:hover{background:var(--gold);color:#0b1e2d}
-#popup-back{display:none}
-
 footer{text-align:center;padding:.6rem;font-size:.68rem;color:#2a5070;letter-spacing:.06em}
 </style>
 </head>
@@ -186,7 +81,6 @@ footer{text-align:center;padding:.6rem;font-size:.68rem;color:#2a5070;letter-spa
 </header>
 
 <div id="map-wrap">
-  <!-- SVG injected by D3 -->
   <div id="zoom-btns">
     <button class="zoom-btn" id="btn-zoomin"  title="Acercar">+</button>
     <button class="zoom-btn" id="btn-zoomout" title="Alejar">−</button>
@@ -201,9 +95,9 @@ footer{text-align:center;padding:.6rem;font-size:.68rem;color:#2a5070;letter-spa
   <div class="leg"><div class="leg-dot" style="background:#4fc3e8"></div>5+ narraciones</div>
 </div>
 
-<footer>14 narraciones · 10 destinos · Galileo Séptimo A · 2025–2026</footer>
+<footer>16 narraciones · 11 destinos · Galileo Séptimo A · 2025–2026</footer>
 
-<!-- PICKER (multi-story selector) -->
+<!-- PICKER -->
 <div id="picker-overlay">
   <div id="picker-panel">
     <div id="picker-header">
@@ -234,118 +128,144 @@ footer{text-align:center;padding:.6rem;font-size:.68rem;color:#2a5070;letter-spa
 
 <script>
 /* ══════════════════════════════════════════
-   DATA
+   DATA — 16 narraciones, 11 destinos
 ══════════════════════════════════════════ */
 const narrativas = [
-  { id:"parque-ute", lugar:"Parque de la UTE, Uruguay", lat:-33.50, lon:-56.30,
+  {
+    id:"parque-ute", lugar:"Parque de la UTE, Uruguay",
+    lat:-33.50, lon:-56.30,
     relatos:[
       { autor:"Juani", titulo:"Paseo de fin de año 2025",
-        texto:`Un martes 11 de noviembre de 2025 llegamos a la plaza Artigas a las 8 am aproximadamente y salimos a las 8:40 am. Llegamos al hotel a las 10am, nos fuimos hacia la recepción, esperamos 20 minutos, y después pusimos nuestras cosas en la habitación. Posterior a eso nos fuimos a jugar al fútbol, nos divertimos, nos cansamos un poco, después fuimos a almorzar. Yo comí un pollo con papas. Dsp de comer exploramos el hotel y lo penúltimo que hicimos fue ir al parque a jugar un poco y lo último fue ir a un 'cine'.
+        texto:`Un martes 11 de noviembre de 2025 llegamos a la plaza Artigas a las 8 am aproximadamente y salimos a las 8:40 am. Llegamos al hotel a las 10am, nos fuimos hacia la recepción, esperamos 20 minutos, y después pusimos nuestras cosas en la habitación. Posterior a eso nos fuimos a jugar al fútbol y nos divertimos, nos cansamos un poco, después fuimos a almorzar. Yo comí un pollo con papas, dsp de comer exploramos el hotel y lo penúltimo que hicimos fue ir al parque a jugar un poco y lo último que hicimos fue ir a un 'cine'.
 
-En el segundo día comimos bastante helado y dsp nos fuimos a jugar al fútbol con unos chicos de otras escuelas y dsp fuimos a las piscinas, tuvimos como una hora. Dsp de las piscinas nos fuimos a unos toboganes que estuvimos como 1:30 aprox, dsp nos comimos unas gomitas que nos había regalado la mae y dsp merendamos y nos fuimos a jugar al fútbol otra vez. Casi nos pegan una patada a mí y al Santi pero nos arreglamos y pudimos ganar. Un niño se enojó y nos dijo "¿qué te pasa salame?" y justo vino la directora de la escuela de ellos porque había un niño que se sentía mal. Después nos fuimos a comer alguito y volvimos hacia la plaza Artigas.` },
+En el segundo día lo que hicimos fue comer bastante helado, ir al baño y dsp nos fuimos a jugar al fútbol con unos chicos de otras escuelas y dsp fuimos a las piscinas, tuvimos como una hora. Dsp de las piscinas nos fuimos a unos toboganes que estuvimos como 1:30 aprox, dsp de los toboganes nos comimos unas gomitas que nos había regalado la mae y dsp merendamos y nos fuimos a jugar al fútbol otra vez y casi nos pegan una patada a mí y al Santi pero nos arreglamos y pudimos ganar. Un niño se enojó y nos dijo '¿qué te pasa salame?' y justo vino la directora de la escuela de ellos porque había un niño que se sentía mal. Después de eso nos fuimos a comer alguito y nos volvimos hacia la plaza Artigas.` },
       { autor:"Gonzalo", titulo:"Parque UTE",
-        texto:`Un día tranquilo, el 11 de noviembre de 2025, fuimos toda la clase de sexto al PARQUE UTE. Nos subimos en la Plaza Artigas a una camioneta que nos llevó al Parque UTE; en el viaje conversamos y nos divertimos. Luego de llegar fuimos a hacer el check in, pasamos un rato en las habitaciones y fuimos a comer, el menú eran ravioles o pollo frito.
+        texto:`Un día tranquilo, el 11 de noviembre de 2025, fuimos toda la clase de sexto al PARQUE UTE. Nos subimos en la Plaza Artigas a una camioneta que nos llevó al Parque UTE; en el viaje conversamos y nos divertimos. Luego de llegar fuimos a hacer el check in, luego pasamos un rato en las habitaciones y fuimos a comer, el menú del día eran ravioles o pollo frito.
 
 Luego de comer jugamos en las canchas de fútbol, vóley, tenis, básquetbol y ping pong, también fuimos a las piscinas termales del parque. Ya llegada la noche fuimos a cenar y vimos una película sobre brujas y hechizos; a continuación fuimos a dormir y prepararnos para el 2do día.
 
-Al otro día nos despertamos y fuimos a desayunar, eran bizcochos y café. Luego fuimos a jugar al fútbol, después nos metimos a unas piscinas donde había toboganes gigantes y piscinas de diferentes tamaños. Luego de meternos a la piscina fuimos a almorzar.` },
+Al otro día nos despertamos y fuimos a desayunar, eran bizcochos y café. Luego de desayunar fuimos a jugar al fútbol, después nos metimos a unas piscinas donde había toboganes gigantes y piscinas de diferentes tamaños. Luego de meternos a la piscina fuimos a almorzar.` },
       { autor:"Agustín", titulo:"Viaje Parque de la UTE",
-        texto:`Salimos a las 9 am de la Plaza de Artigas en una camioneta; en el viaje comimos gomitas, papitas, tomamos refrescos y jugos, escuchamos música y miramos TikToks.
+        texto:`Salimos a las 9 am de la Plaza de Artigas, fuimos en una camioneta; en el viaje comimos gomitas, papitas, tomamos refrescos y jugos, escuchamos música y miramos TikToks y algunos YouTube.
 
-Llegamos y había mucha gente. Conseguimos las 3 habitaciones, elegimos grupos y después fuimos a jugar al fútbol, fuimos a almorzar y luego volvimos a la cancha. Pasamos como 4 horas jugando y después fuimos a cenar y luego a dormir.
+Llegamos y había mucha gente, logramos pasar y fuimos a conseguir las 3 habitaciones, luego elegimos grupos para ver cómo nos podíamos separar. Después fuimos a jugar al fútbol, después fuimos a almorzar y luego volvimos a la cancha. Pasamos como 4 horas jugando y después fuimos a cenar y luego a dormir.
 
 Al día siguiente desayunamos bizcochos con café con leche, luego fuimos a las habitaciones, nos quedamos jugando con los celulares, nos cambiamos y fuimos a almorzar. Después fuimos a la piscina caliente, luego queríamos ir a las frías porque había toboganes, fuimos y nos divertimos una banda. Luego fuimos a jugar al fútbol; después de una hora llegó una escuela, jugamos contra ellos que eran como 50 y le ganamos 3 a 3. Luego querían pelear pero lo arreglamos hablando, después nos fuimos.` },
       { autor:"Santi", titulo:"Parque de la UTE",
-        texto:`Empezamos en la Plaza Artigas a las 9 AM esperando el transporte, mientras nos dieron unas remeras de la POMO. Llegó y nos fuimos, fue un viaje de 1 hora; en el viaje jugamos, reímos y nos divertimos. Llegamos y lo primero que hicimos fue elegir habitaciones.
+        texto:`Empezamos en la Plaza Artigas a las 9 AM esperando el transporte, mientras nos dieron unas remeras de la POMO. Llegó y nos fuimos, fue un viaje de 1 hora; en el viaje jugamos, reímos y nos divertimos. Llegamos y lo primero que hicimos fue elegir habitaciones, los elegimos y nos quedamos 1 hora ahí.
 
-Después fuimos a jugar fútbol contra una escuela y les ganamos. Al rato fuimos a merendar, la comida no era rica. Después fuimos a la piscina climatizada y después jugamos al fútbol; jugamos al 25. Volvimos, cenamos y fuimos al cine, vimos una película de terror. Nos fuimos a dormir y nos dormimos a las 4 AM.
+Después fuimos a jugar fútbol contra una escuela y les ganamos. Al rato fuimos a merendar, la comida no era rica. Después fuimos a la piscina climatizada y después jugamos al fútbol; en el fútbol jugamos al 25. Volvimos, cenamos y fuimos al cine, vimos una película de terror. Al rato nos fuimos a dormir y nos dormimos a las 4 AM.
 
-Nos despertamos y fuimos a merendar, la comida no era rica, y fuimos a jugar fútbol. Fuimos a almorzar. Fuimos a las piscinas con toboganes, estuvo muy divertido. Y por último jugamos al fútbol contra una escuela, les ganamos y nos fuimos a casa.` },
+Nos despertamos y fuimos a merendar, la comida no era rica y fuimos a jugar fútbol. Jugamos un partido y un 25. Fuimos a almorzar. Fuimos a las piscinas con toboganes, estuvo muy divertido, jugamos y reímos. Y por último jugamos al fútbol contra una escuela, les ganamos y nos fuimos a casa.` },
       { autor:"Benja", titulo:"Parque de la UTE",
-        texto:`El 29 del 11 del 2025 llegué a lo que iba a ser uno de los días más importantes de mi vida y también uno de los peores. Llegué en una camioneta con una madre que se quedaba con nosotros, junto con 3 más: 2 madres y 2 padres.
+        texto:`El 29 del 11 del 2025 llegué a lo que iba a ser uno de los días más importantes de mi vida y también uno de los peores. Llegué en una camioneta con una madre que se quedaba con nosotros, junto con 3 más: 2 madres y 2 padres. Los padres se quedaban con nosotros y las madres con las niñas.
 
-Después de ver las camas nos cambiamos y nos fuimos a jugar al fútbol hasta que nos aburrimos, y nos cambiamos para la piscina. Nos tiramos de los toboganes una y otra vez y pasó lo peor: los padres nos llamaron para cambiarnos e ir a comer; comimos milanesa con puré, estaba cruda, ja ja. Fuimos al kiosquito, compramos helado y había unas maquinitas, ping pong y juegos de baile.
+Después de ver las camas nos cambiamos y nos fuimos a jugar al fútbol; jugamos un buen rato, nos divertimos jugando contra más gente hasta que nos aburrimos, y nos cambiamos para la piscina. Nos tiramos de los toboganes una y otra vez y pasó lo peor: los padres nos llamaron para cambiarnos e ir a comer; comimos milanesa con puré, estaba cruda, ja ja. Jodimos un rato riéndonos como locos, comimos y nos fuimos al kiosquito, compramos helado y había unas maquinitas, ping pong y juegos de baile; nos divertimos un rato.
 
-Después nos pusimos facha y fuimos a un baile medio raro; también teníamos la opción de ver una película, pero decidimos el baile. El baile no estuvo tan bueno y nos volvimos a las habitaciones, nos dormimos.
+Después nos pusimos facha y fuimos a un baile medio raro; también teníamos otra opción que era ver una película, pero decidimos el baile. Algunos se quedaron durmiendo o hablando. El baile no estuvo tan bueno y nos volvimos a las habitaciones, nos dormimos.
 
-Al día siguiente nos levantamos a las 10 los varones, las niñas a las 12. Después desayunamos bizcochos con chocolatada y decidimos ir a jugar al fútbol, vóley, manchado, y una caminata. Se hizo de noche y… nos fuimos, nos despedimos y bye.` }
+Al día siguiente nos levantamos a las 10 los varones, las niñas se despertaron a las 12, se cambiaron, bla bla y bla. Después fuimos a desayunar, desayunamos bizcochos con chocolatada y nos pusimos a hablar qué íbamos a hacer porque era el último día, y decidimos ir a jugar al fútbol, vóley, manchado, y una caminata. Se hizo de noche y… nos fuimos, nos despedimos y bye.` },
+      { autor:"Lolo", titulo:"Campamento de UTE",
+        texto:`Salimos a las 9 de la plaza Artigas frente al liceo público. Nos subimos a una minivan, yo y mis compañeros. Antes de subir, nos dieron remeras para el viaje que estaban personalizadas.
+
+Cuando llegamos, dejamos nuestro equipaje bajo un árbol porque todavía no estaban listas las habitaciones. Fuimos a explorar el parque, jugamos al fútbol, luego fuimos a comer y la comida estaba muy rica, especialmente el postre. Después de eso, nos dieron las habitaciones y nos dieron un jaboncito gratis y toallas, pero esas las devolvimos. Hasta el día de hoy guardo el jabón.
+
+Cuando entramos a las habitaciones, nos cambiamos y nos metimos a las piscinas, estaban calentitas. Luego de eso, nos cambiamos y exploramos; había un mirador que te llevaba al parque y estaba súper lindo todo.
+
+Hay una tiendita con unas máquinas de peluches que cuando jugué muchas partidas no saqué ninguno, entonces aproveché que estaba rota y agarré unos con la mano. Luego comimos otra vez y nos volvimos a meter a la piscina, pero de noche, por las doce de la noche fui al cine que estaba muy bueno.
+
+En fin, me encantó todo el viaje.` }
     ]
   },
-  { id:"sierra-animas", lugar:"C.E.C.R.U – Sierra de las Ánimas, Uruguay", lat:-34.48, lon:-55.48,
+  {
+    id:"sierra-animas", lugar:"C.E.C.R.U – Sierra de las Ánimas, Uruguay",
+    lat:-34.48, lon:-55.48,
     relatos:[
       { autor:"Lucía Barrios", titulo:"El C.E.C.R.U",
         texto:`Un 29 de mayo, alrededor de las 7:30 a.m salí de mi casa, ya que a las 8:00 a.m teníamos que estar en el C.E.C.R.U.
 
-Cuando llegamos al lugar, pasamos al comedor y desayunamos pan con chocolatada. Luego dejamos las mochilas en los cuartos. Después las "maestras" nos propusieron juegos. Al principio claramente todos teníamos un poco de vergüenza. Cerca de las 12:00 p.m almorzamos fideos con tuco.
+Cuando llegamos al lugar, pasamos al comedor y con mis compañeros nos sentamos en unas mesas. Allí desayunamos pan con chocolatada. Luego de que terminamos fuimos a los cuartos y dejamos las mochilas. Después las "maestras" nos propusieron hacer actividades para recrearnos, o sea juegos. Al principio claramente todos teníamos un poco de vergüenza, algunos un poco más que otros. Después de un rato como a la 12:00 p.m fuimos de nuevo a la cocina y almorzamos fideos con tuco.
 
-Cuando terminamos nos fuimos a un espacio cercado que tenía patos, a los cuales le dimos de comer; nos reímos porque empezaron a perseguir a una compañera. Fuimos a una sala de herramientas antiguas, hicimos una actividad con los nombres de los árboles, y asimismo subimos la sierra de las Ánimas.
+Cuando terminamos nos fuimos a un pequeño espacio que estaba cercado, que tenía patos, a los cuales le dimos de comer, ahí nos reímos porque empezaron a perseguir a una compañera. Por otro lado fuimos a una sala de herramientas en la cual estuvimos un rato hablando de las herramientas antiguas. Además hicimos una actividad con los nombres de los árboles. Asimismo subimos la sierra de las Ánimas.
 
-A la noche, después de cenar, le golpeamos la puerta al cuarto de los varones. A las 11:00 p.m nos acostamos y una maestra nos leyó un cuento. Al otro día nos despertamos, guardamos las cosas, desayunamos y nuestros padres nos vinieron a buscar.` }
+A la noche después de cenar, le golpeamos la puerta al cuarto de los varones. A las 11:00 p.m nos acostamos y una maestra nos leyó un cuento, y nos dormimos. Al otro día nos despertamos, guardamos las cosas, desayunamos y nuestros padres nos vinieron a buscar.` }
     ]
   },
-  { id:"bariloche", lugar:"Bariloche, Argentina", lat:-41.13, lon:-71.30,
+  {
+    id:"bariloche", lugar:"Bariloche, Argentina",
+    lat:-41.13, lon:-71.30,
     relatos:[
       { autor:"Pía Fierro", titulo:"Mis vacaciones en Bariloche",
-        texto:`El 15 de febrero de 2026 a las 7 am me subí a un ómnibus en la terminal. Me tocó el asiento 11 y yo iba sola, adelante iban mi padre y mi madre. Más tarde nos dieron café y una caja con alfajorcitos y sándwiches.
+        texto:`El 15 de febrero de 2026 a las 7 am me subí a un ómnibus de la empresa EGA en la terminal. Me tocó el asiento 11 y yo iba sola, adelante iba mi padre y mi madre. Más tarde nos dieron café y una caja, en la que había alfajorcitos y sándwiches.
 
-Alrededor de las 6 pm llegamos a la aduana Argentina-Uruguay. En la noche, en el ómnibus había una película. Después bajamos en una estación de servicio.
+Alrededor de las 6 pm llegamos a la aduana Argentina-Uruguay. En la noche, en el ómnibus había una película. Después que terminó bajamos en una estación de servicio.
 
-Al día siguiente llegamos alrededor de las 14hs al hotel en Bariloche. En la tarde fuimos a ver el carnaval y a comprar chocolate.
+Al día siguiente llegamos alrededor de las 14hs al hotel, en Bariloche. En la tarde fuimos a ver el carnaval y a comprar chocolate.
 
-El martes fuimos al cerro Campanario. Subimos en una aerosilla y arriba saqué fotos, después bajamos también en aerosillas.
+En la mañana del martes nos subimos en un ómnibus rumbo al cerro Campanario. Ahí subimos en una aerosilla y arriba saqué fotos, después bajamos, también en aerosillas.
 
-El miércoles fuimos al cerro Catedral, subimos y bajamos en teleférico y en aerosillas. Había un poquito de nieve porque la semana anterior había nevado.
+El miércoles fuimos al cerro Catedral, subimos y bajamos en teleférico y en aerosillas. Ahí había un poquito de nieve porque la semana anterior había nevado.
 
-Al siguiente día fuimos a San Martín de los Andes y miramos los 7 lagos. El viernes fue mi cumpleaños y fuimos a Puerto Blest en barco.
+Al siguiente día fuimos a San Martín de los Andes y también miramos los 7 lagos. El viernes fue mi cumpleaños y fuimos a Puerto Blest en barco.
 
-El sábado estábamos de regreso a las 7 am. Por la noche paramos en un restaurante y comimos pollo. El domingo estábamos en Uruguay a las 14:00 hs.` }
+El sábado estábamos de regreso a las 7 am. Por la noche paramos en un restaurante y comimos pollo. El domingo estábamos en Uruguay y a las 14:00 hs estábamos de vuelta.` }
     ]
   },
-  { id:"buenos-aires", lugar:"Buenos Aires, Argentina", lat:-34.61, lon:-58.37,
+  {
+    id:"buenos-aires", lugar:"Buenos Aires, Argentina",
+    lat:-34.61, lon:-58.37,
     relatos:[
       { autor:"Luana", titulo:"Buenos Aires",
-        texto:`¡Hola! Hoy les voy a contar sobre mi viaje a Buenos Aires. Todo comenzó en mi cumple en junio: mi mamá me preguntó si quería "cumple o viaje" y le dije viaje. Desde ahí empezó esta aventura en setiembre del 2025.
+        texto:`¡Hola! Hoy les voy a contar sobre mi viaje a Buenos Aires. Todo comenzó en mi cumple en junio, mi mamá me preguntó si quería "cumple o viaje" y le dije viaje. Desde ahí empezó esta aventura en setiembre del 2025.
 
-El 24 de setiembre con mamá nos fuimos a la terminal de Piriápolis para ir a Montevideo y subimos a la excursión. La guía se llama Paty.
+El 24 de setiembre del 2025 en las vacaciones con mamá nos fuimos a la terminal de Piriápolis, para ir a Montevideo. Cuando llegamos tuvimos que ir a la agencia de viajes para subirnos a la excursión. Cuando arrancamos se presentó la guía que se llama Paty. Durante el viaje miré una película, cenamos y nos explicaron qué íbamos a hacer.
 
-En el primer día fuimos a Temaikén, vimos muchos animales y lo recorrimos en dos horas. Nos fuimos para el hotel en Buenos Aires, el cual me gustó mucho. En la noche fuimos a comprar regalos y a cenar.
+En el primer día fuimos a Temaikén, vimos muchos animales y lo recorrimos en dos horas. Nos fuimos para el hotel en Buenos Aires, el cual me gustó mucho. En la noche fuimos a comprar regalos, cosas para el viaje y a cenar. Allí nos quedamos una noche.
 
-Al otro día recorrimos la ciudad con Leonardo —el papá de Julia, una amiga que hice en el viaje— y mi mamá. Comimos en Mc Donald's, hicimos compras, luego nos fuimos a San Clemente del Tuyú.
+Al otro día nos fuimos a recorrer con Leonardo, el papá de Julia (una amiga que me hice en el viaje) y mi mamá. Comimos en Mc Donald's, hicimos compras, luego nos fuimos al hotel. Más tarde nos fuimos a San Clemente del Tuyú. Cuando llegamos cenamos y subimos a la habitación. Como hacía mucho frío en esa pedimos que nos cambiaran.
 
-Al levantarnos fuimos a comprar unas capas porque llovía para poder ir a Mundo Marino. En algunas atracciones no se pudo disfrutar todo, en otras sí. Vimos varios shows de animales.
+Al levantarnos fuimos a comprar unas capas porque llovía para poder ir a Mundo Marino. Durante la estadía en el parque llovió en varios momentos. En algunas atracciones no se pudo disfrutar todo, en otras sí. Vimos varios shows de animales. Cuando volvimos al hotel, salimos a comprar para merendar ya que nos quedábamos una noche más allí.
 
-Luego fuimos al Parque de la Costa. Decidimos ir a la casa de las momias, después nos subimos a una montaña rusa, a un pulpo giratorio y al barco pirata.
+Nos levantamos y desayunamos en el ómnibus camino al Parque de la Costa. Durante el viaje jugué con mi amiga, hablamos de muchas cosas y disfruté de mirar los paisajes. Cuando llegamos miramos los juegos que había y decidimos ir a la casa de las momias que es similar a la casa del terror. Había que recorrerla y no se podían usar celulares dentro. Más tarde nos subimos a una montaña rusa, a un pulpo giratorio y al barco pirata.
 
-Finalmente partimos a Uruguay. ¡Disfruté mucho el viaje! ¡FIN!` },
-      { autor:"Máximo", titulo:"Escala en Buenos Aires",
-        texto:`Eran vacaciones de julio y mis padres habían decidido irse a Mendoza con familias amigas. Pero primero: pasar cuatro días en Buenos Aires.
+Finalmente partimos a Uruguay. Paramos en un parador donde bajamos todos para cenar y comprar chucherías. Cuando nos subimos habían puesto una película, pero era aburrida, por lo que cuando arrancamos me dormí. Ya en Montevideo, llegamos a Tres Cruces y ahí desayunamos y luego nos tomamos el ómnibus a Piriápolis.
 
-Cuando llegamos tomamos un taxi y fuimos a la casa que habíamos alquilado. Los siguientes tres días los pasamos visitando muchos lugares. Al cuarto día, después de almorzar, fuimos al aeropuerto para ir a Mendoza. Desde ese momento todo fue de Guatemala a Guatepeor: si nos íbamos a las 5:00 pm, salimos a las 8:00 pm.
+Al llegar nos estaba esperando mi abuela para recibirnos y llevarnos a casa. ¡Disfruté mucho el viaje! Se terminó la aventura. Ojalá hayan disfrutado esta historia tanto como yo. ¡FIN!` },
+      { autor:"Máximo", titulo:"Mendoza (vía Buenos Aires)",
+        texto:`Voy a suponer que si estás leyendo esto es que querés viajar. Eran vacaciones de julio y mis padres habían decidido irse de vacaciones a Mendoza, Argentina, con un par de familias que son amigas. Pero mis padres tenían otra idea, y esa era pasar cuatro días en la capital de Argentina, Buenos Aires.
 
-Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. El camino estaba hasta los topes de camiones, aunque yo estaba dormido y esto me lo contaron mis padres. Llegamos alrededor de la 1:00 am.` }
+Cuando llegamos a esta enorme ciudad tomamos un taxi y fuimos a la casa que habíamos alquilado. Los siguientes tres días los pasamos visitando muchos lugares dentro de la ciudad. Pero al cuarto día después de almorzar fuimos al aeropuerto para ir a Mendoza. Desde ese momento todo fue de Guatemala a Guatepeor. Si nos íbamos a las 5:00 pm, salimos a las 8:00 pm. Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. El camino estaba hasta los topes de camiones, aunque cabe subrayar que yo estaba dormido y esto me lo contaron mis padres. Llegamos alrededor de la 1:00 am.
+
+Al día siguiente pasó algo muy raro: la ventana de un auto estaba rota, eso no nos detuvo para ir a esquiar y visitar el Aconcagua. Ese mismo día fuimos a la ciudad de Mendoza a dormir y reparar el vidrio del auto. El día siguiente también lo pasamos paseando por la ciudad, pero el siguiente nos fuimos a la última casa antes de irnos; en el camino visitamos un salar gigante y una represa muy grande.
+
+El lugar de la casa era un barrio privado que creo que está muy cerca de la playa, así que las casas estaban pensadas para que se usaran en verano, por eso algunas ventanas no cerraban. Esa noche hicieron -4 grados. Ese día nos tomamos un avión hacia Buenos Aires, luego un buque y llegamos a nuestro querido Uruguay.` }
     ]
   },
-  { id:"mendoza", lugar:"Mendoza, Argentina", lat:-32.89, lon:-68.84,
+  {
+    id:"mendoza", lugar:"Mendoza, Argentina",
+    lat:-32.89, lon:-68.84,
     relatos:[
       { autor:"Máximo", titulo:"Mendoza",
-        texto:`Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. Llegamos alrededor de la 1:00 am.
+        texto:`Eran vacaciones de julio y mis padres habían decidido irse de vacaciones a Mendoza, Argentina, con un par de familias que son amigas. Primero pasamos cuatro días en Buenos Aires.
 
-Al día siguiente la ventana de un auto estaba rota. Eso no nos detuvo para ir a esquiar y visitar el Aconcagua. Ese mismo día fuimos a la ciudad de Mendoza a dormir y reparar el vidrio del auto. El día siguiente paseamos por la ciudad y luego nos fuimos a la última casa; en el camino visitamos un salar gigante y una represa muy grande.
+Al cuarto día después de almorzar fuimos al aeropuerto para ir a Mendoza. Desde ese momento todo fue de Guatemala a Guatepeor. Si nos íbamos a las 5:00 pm, salimos a las 8:00 pm. Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. Llegamos alrededor de la 1:00 am.
 
-La casa era en un barrio privado. Esa noche hicieron -4 grados. Nos tomamos un avión hacia Buenos Aires, luego un buque y llegamos a nuestro querido Uruguay.` }
+Al día siguiente pasó algo muy raro: la ventana de un auto estaba rota, eso no nos detuvo para ir a esquiar y visitar el Aconcagua. Ese mismo día fuimos a la ciudad de Mendoza a dormir y reparar el vidrio del auto. El día siguiente también lo pasamos paseando por la ciudad, pero el siguiente nos fuimos a la última casa antes de irnos; en el camino visitamos un salar gigante y una represa muy grande.
+
+El lugar de la casa era un barrio privado que creo que está muy cerca de la playa, así que las casas estaban pensadas para que se usaran en verano, por eso algunas ventanas no cerraban. Esa noche hicieron -4 grados. Ese día nos tomamos un avión hacia Buenos Aires, luego un buque y llegamos a nuestro querido Uruguay.` }
     ]
   },
-  { id:"cabo-polonio", lugar:"Cabo Polonio, Uruguay", lat:-34.40, lon:-53.78,
+  {
+    id:"cabo-polonio", lugar:"Cabo Polonio, Uruguay",
+    lat:-34.40, lon:-53.78,
     relatos:[
       { autor:"Milena", titulo:"Cabo Polonio",
-        texto:`Hola, yo hoy les voy a contar de Cabo Polonio, ese lugar a mí me pareció muy lindo. En Cabo Polonio se puede quedar para algunas horas pero también para algunos días.
-
-Cabo Polonio es como una ciudad chiquita, muy cerca del mar. Hay muchos animales que en otros lugares no hay; capaz que alguna vez vas a ver alguna ballena si vas. Para mí cada vez que fui fue muy linda y divertida. Hay muchos restoranes y es muy lindo para ir alguna vez.
-
-Saludos.` }
+        texto:`Hola, yo hoy les voy a contar de Cabo Polonio, ese lugar a mí me pareció muy lindo. En Cabo Polonio se puede quedar para algunas horas pero también para algunos días. Cabo Polonio es como una ciudad chiquita, muy cerca del mar, hay muchos animales que en otros lugares no hay; capaz que alguna vez vas a ver alguna ballena si vas. Para mí cada vez que fui fue muy linda y divertida. Hay muchos restoranes y es muy lindo para ir alguna vez. Saludos.` }
     ]
   },
-  { id:"jardin-botanico", lugar:"Jardín Botánico, Montevideo", lat:-34.895, lon:-56.168,
+  {
+    id:"jardin-botanico", lugar:"Jardín Botánico, Montevideo",
+    lat:-34.895, lon:-56.168,
     relatos:[
       { autor:"Lev", titulo:"Mi primera visita al Jardín Botánico",
         texto:`Cuando mis padres y yo llegamos al parque por primera vez, yo tenía apenas 7 años (la última vez que estuve allí fue a los 12). Al principio, nos dedicamos a explorar todas las plantaciones; caminamos entre árboles de todo tipo y aprendimos sobre la naturaleza del lugar.
@@ -353,32 +273,80 @@ Saludos.` }
 Después de recorrer los senderos, entramos al museo que está dentro del parque, donde nos mostraron muchísimas cosas interesantes sobre la flora y la historia del jardín. Para terminar el día de la mejor manera, fuimos a los juegos en el área recreativa. Allí conocí a un niño, nos hicimos amigos, aunque fue solo por ese día, pero la pasamos muy bien.` }
     ]
   },
-  { id:"solis", lugar:"Arenisca, Solís, Uruguay", lat:-34.70, lon:-55.35,
+  {
+    id:"solis", lugar:"Arenisca, Balneario Solís, Maldonado",
+    lat:-34.70, lon:-55.35,
     relatos:[
       { autor:"Marcelo", titulo:"El viaje fuera de casa que se prenda fuego",
-        texto:`Hola, soy Marcelo. Hace tiempo con mi familia estábamos planeando ir a Arenisca (en Solís). Finalmente llegó el momento. Me levanté y me cambié, subí las pelotas a la camioneta y la ropa; luego mi padre y yo fuimos a buscar a mis amigos. Nos subimos con mi familia y nos fuimos.
+        texto:`Hola, soy Marcelo. Hace tiempo con mi familia estábamos planeando ir a Arenisca (en Solís). Finalmente llegó el momento de irnos. Me levanté y me cambié, subí las pelotas a la camioneta y también la ropa; luego mi padre y yo fuimos a buscar a mis amigos. Cuando llegamos, yo me subí con mi familia y nos fuimos.
 
 Cuando llegamos nos dieron las llaves de la casa en donde nos íbamos a quedar, nos aprontamos el desayuno y nos mostraron los cuartos. Me cambié para las piscinas y nos fuimos. Después de salir había un viento re fuerte; después nos fuimos.` }
     ]
   },
-  { id:"santa-teresa", lugar:"Camping Santa Teresa, Uruguay", lat:-33.97, lon:-53.53,
+  {
+    id:"santa-teresa", lugar:"Camping Santa Teresa, Rocha",
+    lat:-33.97, lon:-53.53,
     relatos:[
       { autor:"Valentino Bonilla", titulo:"Santa Teresa",
-        texto:`Bueno, el lugar que les voy a decir está muy bueno para ir en familia: el camping Santa Teresa. Se puede ir por el día o quedarte los días que quieras; el por día sin agua y sin luz vale $200 y con agua y luz vale $250.
+        texto:`Bueno, el lugar que les voy a decir está muy bueno para ir en familia: el lugar es el camping Santa Teresa. Se puede ir por el día o quedarte los días que quieras; el por día sin agua y sin luz vale $200 y con agua y luz vale $250.
 
-Para casas rodantes lo mejor son las parcelas con agua y luz, y para la gente que viene en carpa tienen duchas públicas y les sirve cualquier parcela. Muy recomendable; en febrero vino No te va a gustar, la entrada fue gratis. En Santa Teresa hay como 300 parcelas con agua y luz, y sin agua y sin luz hay aproximadamente 1800 parcelas.
+Para casas rodantes lo mejor son las parcelas con agua y luz, y para la gente que viene en carpa lo mejor es que tienen duchas públicas y les sirve cualquier parcela. Muy recomendable; en febrero vino No te va a gustar, la entrada fue gratis. En Santa Teresa hay como 300 parcelas con agua y luz, y sin agua y sin luz hay aproximadamente 1800 parcelas.
 
 Hay restaurante, playa, zoológico y muchas cosas más. Lo malo es que queda a 40 minutos del Chuy, donde podrías hacer las compras diarias.` }
     ]
   },
-  { id:"laderas-cerro", lugar:"Laderas del Cerro (parque acuático)", lat:-34.845, lon:-56.245,
+  {
+    id:"laderas-cerro", lugar:"Laderas del Cerro, Piriápolis",
+    lat:-34.87, lon:-55.28,
     relatos:[
       { autor:"Victoria", titulo:"Viaje de fin de año a Laderas del Cerro",
-        texto:`Nos levantamos a las 7:00 am. Nos lavamos la cara y los dientes, desayunamos y esperamos a que nos vinieran a buscar. Una vez que llegamos al parque acuático esperamos 30 minutos a que nos atendieran. Encontramos un lugar, dejamos las cosas y nos fuimos a jugar a las piscinas.
+        texto:`Nos levantamos a las 7:00 am. Nos lavamos la cara y los dientes, desayunamos y esperamos a que nos vinieran a buscar. Una vez que llegamos al parque acuático esperamos 30 minutos a que nos atendieran. Luego de que nos atendieron encontramos un lugar, dejamos las cosas y nos fuimos a jugar a las piscinas.
 
 Jugamos en los toboganes acuáticos, usamos las pistolas de agua y las pelotas. Luego de 1 hora nos llamaron a almorzar; después volvimos a jugar y a un amigo se le salió el parche de insulina.
 
 Finalmente nos llamaron a merendar, le cantamos el feliz cumpleaños a 2 compañeros, recogimos las cosas y nos fuimos a nuestras casas a las 6:00 pm. Es un lugar muy lindo para pasar el día.` }
+    ]
+  },
+  {
+    id:"red-ranch", lugar:"Red Ranch, San Carlos, Maldonado",
+    lat:-34.80, lon:-54.92,
+    relatos:[
+      { autor:"Meme", titulo:"El Mejor Campamento",
+        texto:`Ese año no era un año cualquiera, sino que era el año en que egresaba. Con respecto a dónde íbamos a ir, no era muy clara la idea, pero la más probable era una que se llamaba RED RANCH. Más o menos en julio decidimos definitivamente que íbamos a ir a RED RANCH. Claramente no era solo decidir la fecha, porque teníamos que vender merienda 3 días a la semana para conseguir la plata. Había que ahorrar un total de $20.000. En noviembre decidimos contar la plata, y nos sorprendimos ya que había $29.000. Ya que teníamos de sobra decidimos dividirla entre nosotros.
+
+Cuando faltaba un día para irnos hice llamada con mis amigas para arreglar el bolso. Al día siguiente fuimos a la escuela con los 50 bolsos diferentes (era solo una noche). Nos despedimos de nuestros familiares y nos subimos al bondi. En él jugamos a las cartas, charlamos y comimos. Llegamos a eso de las 10AM.
+
+Nos presentamos, luego nos cambiamos de ropa y muy emocionados fuimos a recorrer el lugar. Cuando terminamos de recorrer surgió la primera actividad: era hacer un circuito en el aire. Nos pusieron los arneses y empezamos a escalar. La verdad los obstáculos estaban bastante difíciles, pero logré pasarlos a todos.
+
+Al finalizar decidimos jugar a las escondidas, atrapada y distintas actividades al aire libre. Al rededor de unas tres horas se hizo la hora del almuerzo, comimos milanesas con puré y de postre un helado palito.
+
+Fuimos a dejar nuestros bolsos a nuestras respectivas habitaciones. Cuando salimos nos dijeron que teníamos que ir a juntar palitos porque a la noche había una sorpresa. Continuamos haciendo juegos más o menos 1 hora más, y llegó la hora de la piscina. En ella jugamos juegos bajo el agua, voley, escuchamos música y bailamos.
+
+Salimos del agua, nos fuimos a cambiar, y luego a merendar. Merendamos cereales, pan, jugos, galletas, bizcochos, café con leche y chocolatada. Cuando terminamos nos tocaba rato libre, nos llevaron a una sala donde había ping pong, pelota de voley, basket, y futbol.
+
+Cuando empezó a oscurecer nos fuimos a bañar. Cuando nos dirigimos hacia afuera nos encontramos con una enorme fogata, que habían hecho con los palos que habíamos juntado anteriormente. Mientras estábamos comiendo malvaviscos, logramos ver una mulita corriendo detrás de unos árboles. Llegó la hora de la cena, fuimos adentro y cenamos fideos con tuco que estaban riquísimos, y de postre un flan también muy rico.
+
+Llegó la hora de ir a dormir supuestamente para los padres, pero nosotros ya teníamos planeada la mejor pijamada de la historia. Nuestro plan era que cuando los padres se fueran a dormir, ir a nuestras habitaciones, sacar los colchones de las camas, y llevarlos hasta el living. Obviamente nuestro plan salió perfectamente. Primero organizamos los colchones en el piso, después las niñas fueron a sus habitaciones y se pusieron los pijamas, los varones como son algo asquerositos se quedaron con el mismo short y remera.
+
+La noche empezó contando secretos, después un amigo se le confesó a una amiga, seguimos con peleas de almohada. Como estábamos haciendo mucho ruido el padre de un compañero nos vino a decir que hagamos silencio y que nos fuéramos a dormir. Nosotros dijimos sí sí, e hicimos silencio, claramente no duró ni siete segundos, porque en el momento que se fue nos empezamos a matar de la risa.
+
+Como habíamos llevado sobres de dormir nos metimos adentro de ellos y empezamos a rodar por el piso haciendo carreras de quien llegaba más rápido de un lado al otro. Una amiga había llevado maquillaje, entonces cada una empezó a maquillar a un varón, para después hacer una votación de quien había quedado mejor, luego hablamos pila de rato todos juntos.
+
+Eran casi las 5AM. A las 7:30AM nos acordamos que nos iban a despertar a las 8AM. Cual era el problema: que no habíamos dormido nada. 5 minutos después escuchamos pasos y vimos que los papás de nuestros compañeros ya estaban levantados, vestidos y lisitos para ir a desayunar.
+
+Primero organizamos el living —estaba más o menos dado vuelta: había colchones por todos lados, sobres de dormir uno arriba del otro, nuestras sábanas estaban en el piso, había literalmente de todo, hasta un cepillo de dientes. Cuando terminamos de organizar todo ese desorden, por fin nos pudimos ir a cambiar. Fuimos a desayunar, comimos tostadas, bizcochos y jugo de naranja.
+
+Nuestra primera actividad fue arco y flecha. Mientras unos compañeros estaban tirando la flecha vimos un zorro pasando por detrás de los tableros. Hicimos 3 rondas de arco y flecha.
+
+Cuando terminamos nos dijeron que nos iban a llevar a un parte que todavía no habíamos ido. Cuando llegamos al lugar vimos un gran bosque. Nos informaron de que en ese bosque había 8 símbolos ubicados en distintos árboles. Eran las 11AM y nos dijeron que a las 12:30 teníamos que tener todos los símbolos.
+
+Nos adentramos en el bosque en busca de esos 8 símbolos. Llevamos casi 1 hora y nomás teníamos 4 símbolos ubicados, yo ya me estaba aburriendo; pero todo cambió cuando escuché que un amigo mío venía corriendo y gritando que había visto una serpiente. Nos guió hasta encontrarla. Cuando llegamos al lugar donde supuestamente estaba la serpiente no había absolutamente nada, nos estábamos volviendo decepcionados, pero... escuchamos un ruido y la vimos enrollada bajo unas hojas. Toda la clase se pegó un susto y salimos corriendo hasta encontrar a los profes.
+
+Ya era la hora de almorzar, nos lavamos las manos y llegó la comida: unas hamburguesas con papas fritas. Aunque ya nos habíamos tirado de varias tirolesas todavía no nos habíamos tirado de la más larga; nos pusieron los arneses y nos tiramos como unas 4 veces cada uno. Como teníamos los arneses puestos los aprovechamos y fuimos a un circuito, que no era solo en el aire sino que abajo de nosotros había agua.
+
+Se nos había pasado el tiempo volando, ya eran casi las 17:30, entonces fuimos a merendar: galletas, frutas, tortas y chocolatada. Terminamos de comer y nos avisaron que teníamos que ir aprontando los bolsos porque aproximadamente en 2 horas llegaba el bondi. Fuimos a los cuartos, ordenamos todo y luego salimos afuera.
+
+Jugamos al chancho va y cuando íbamos en la quinta ronda escuchamos un bocinazo: era el bondi. Nos despedimos de todos los del campamento y agradecimos mucho.` }
     ]
   }
 ];
@@ -389,7 +357,7 @@ Finalmente nos llamaron a merendar, le cantamos el feliz cumpleaños a 2 compañ
 const W = 700, H = 860;
 
 const svg = d3.select("#map-wrap")
-  .insert("svg", ":first-child")          // insert before the zoom-btns div
+  .insert("svg", ":first-child")
   .attr("viewBox", `0 0 ${W} ${H}`)
   .attr("preserveAspectRatio", "xMidYMid meet");
 
@@ -402,18 +370,14 @@ const proj = d3.geoMercator()
 
 const pathGen = d3.geoPath().projection(proj);
 
-/* ── Root group that zoom will transform ── */
 const rootG = svg.append("g").attr("class", "root");
-
-/* ── Pins group sits INSIDE rootG so it moves with zoom,
-       but we counter-scale pins so they stay the same visual size ── */
 const mapG  = rootG.append("g").attr("class", "map-layer");
 const pinsG = rootG.append("g").attr("class", "pins-layer");
 
 /* ══════════════════════════════════════════
-   D3 ZOOM  (scroll / pinch / drag)
+   ZOOM
 ══════════════════════════════════════════ */
-let currentK = 1; // track current scale
+let currentK = 1;
 
 const zoom = d3.zoom()
   .scaleExtent([1, 12])
@@ -421,32 +385,22 @@ const zoom = d3.zoom()
     const t = event.transform;
     currentK = t.k;
     rootG.attr("transform", t);
-    // Counter-scale all pin groups so they remain the same visual size
+    // counter-scale pins so they stay visually the same size
     pinsG.selectAll(".pin-group").each(function() {
-      const pg = d3.select(this);
-      // Re-apply the original translate but scale the internals inversely
-      const [px, py] = pg.datum();
-      pg.attr("transform", `translate(${px},${py}) scale(${1/currentK})`);
+      const [px, py] = d3.select(this).datum();
+      d3.select(this).attr("transform", `translate(${px},${py}) scale(${1 / currentK})`);
     });
   });
 
 svg.call(zoom)
-  // prevent default scroll-to-zoom from scrolling the page when over the map
   .on("wheel.zoom", function(event) {
     event.preventDefault();
     zoom.wheelDelta(event)(event);
   }, { passive: false });
 
-/* Zoom buttons */
-document.getElementById("btn-zoomin").addEventListener("click", () => {
-  svg.transition().duration(300).call(zoom.scaleBy, 1.6);
-});
-document.getElementById("btn-zoomout").addEventListener("click", () => {
-  svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6);
-});
-document.getElementById("btn-reset").addEventListener("click", () => {
-  svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity);
-});
+document.getElementById("btn-zoomin") .addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1.6));
+document.getElementById("btn-zoomout").addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
+document.getElementById("btn-reset")  .addEventListener("click", () => svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity));
 
 /* ══════════════════════════════════════════
    LOAD MAP
@@ -459,108 +413,79 @@ fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
     const countries = topojson.feature(world, world.objects.countries);
     const sa = countries.features.filter(f => SA.has(String(f.id).padStart(3, "0")));
 
-    // Graticule
     const grat = d3.geoGraticule().step([10, 10]);
     mapG.append("path").datum(grat())
-      .attr("d", pathGen)
-      .attr("fill", "none")
-      .attr("stroke", "rgba(255,255,255,0.04)")
-      .attr("stroke-width", 0.5);
+      .attr("d", pathGen).attr("fill", "none")
+      .attr("stroke", "rgba(255,255,255,0.04)").attr("stroke-width", 0.5);
 
-    // Country fills
     mapG.append("g").selectAll("path").data(sa).join("path")
       .attr("class", "country").attr("d", pathGen);
 
-    // Internal borders
     mapG.append("path")
       .datum(topojson.mesh(world, world.objects.countries,
         (a, b) => a !== b &&
           SA.has(String(a.id).padStart(3, "0")) &&
           SA.has(String(b.id).padStart(3, "0"))))
-      .attr("d", pathGen)
-      .attr("fill", "none")
-      .attr("stroke", "#2e6040")
-      .attr("stroke-width", 0.5);
+      .attr("d", pathGen).attr("fill", "none")
+      .attr("stroke", "#2e6040").attr("stroke-width", 0.5);
 
     buildPins();
   })
   .catch(() => {
-    mapG.append("text")
-      .attr("x", W / 2).attr("y", H / 2)
-      .attr("text-anchor", "middle")
-      .attr("fill", "#e8b84b").attr("font-size", 15)
+    mapG.append("text").attr("x", W/2).attr("y", H/2)
+      .attr("text-anchor","middle").attr("fill","#e8b84b").attr("font-size",15)
       .text("Error al cargar el mapa. Verificá tu conexión.");
   });
 
 /* ══════════════════════════════════════════
    PINS
-   Each pin-group stores [px,py] as its datum
-   so the zoom handler can re-apply transform
 ══════════════════════════════════════════ */
-const AVATAR_COLORS = ["#4fc3e8","#e8b84b","#e8480c","#6dd49a","#c97ef5","#f07c7c"];
+const AVATAR_COLORS = ["#4fc3e8","#e8b84b","#e8480c","#6dd49a","#c97ef5","#f07c7c","#85c1e9"];
 
 function buildPins() {
-  narrativas.forEach((loc, li) => {
+  narrativas.forEach(loc => {
     const [px, py] = proj([loc.lon, loc.lat]);
     const n = loc.relatos.length;
     const r = n >= 5 ? 14 : n > 1 ? 12 : 10;
     const baseColor = n >= 5 ? "#4fc3e8" : n > 1 ? "#e8480c" : "#e8b84b";
 
     const pg = pinsG.append("g")
-      .datum([px, py])                          // store coords for zoom re-scale
+      .datum([px, py])
       .attr("class", "pin-group")
-      .attr("transform", `translate(${px},${py})`);  // scale(1) initially
+      .attr("transform", `translate(${px},${py})`);
 
-    // Glow ring
     pg.append("circle").attr("r", r + 7).attr("fill", baseColor).attr("opacity", 0.13);
 
-    // Main circle
     const circle = pg.append("circle")
-      .attr("r", r)
-      .attr("fill", baseColor)
-      .attr("stroke", "#0b1e2d")
-      .attr("stroke-width", 1.8);
+      .attr("r", r).attr("fill", baseColor)
+      .attr("stroke", "#0b1e2d").attr("stroke-width", 1.8);
 
-    // Label
     pg.append("text")
-      .attr("font-family", "'DM Sans',sans-serif")
-      .attr("font-size", n > 1 ? 10 : 14)
-      .attr("font-weight", "700")
-      .attr("fill", "#0b1e2d")
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "central")
-      .attr("pointer-events", "none")
-      .attr("user-select", "none")
+      .attr("font-family","'DM Sans',sans-serif")
+      .attr("font-size", n > 1 ? 10 : 14).attr("font-weight","700")
+      .attr("fill","#0b1e2d").attr("text-anchor","middle")
+      .attr("dominant-baseline","central")
+      .attr("pointer-events","none").attr("user-select","none")
       .text(n > 1 ? n : "•");
 
-    // Hover — only fill, no transform change
-    pg.style("cursor", "pointer")
+    pg.style("cursor","pointer")
       .on("mouseenter", () => circle.attr("fill", lighten(baseColor, 55)))
-      .on("mouseleave", () => circle.attr("fill", baseColor));
-
-    // Click
-    pg.on("click", function(event) {
-      event.stopPropagation();
-      if (n === 1) {
-        showPopup(loc.relatos[0], loc.lugar, null);
-      } else {
-        showPicker(loc);
-      }
-    });
+      .on("mouseleave", () => circle.attr("fill", baseColor))
+      .on("click", function(event) {
+        event.stopPropagation();
+        if (n === 1) showPopup(loc.relatos[0], loc.lugar, null);
+        else         showPicker(loc);
+      });
   });
 }
 
 function lighten(hex, amt) {
   const v = parseInt(hex.slice(1), 16);
-  const r = Math.min(255, ((v >> 16) & 0xff) + amt);
-  const g = Math.min(255, ((v >> 8)  & 0xff) + amt);
-  const b = Math.min(255, ( v        & 0xff) + amt);
-  return `rgb(${r},${g},${b})`;
+  return `rgb(${Math.min(255,((v>>16)&0xff)+amt)},${Math.min(255,((v>>8)&0xff)+amt)},${Math.min(255,(v&0xff)+amt)})`;
 }
 
 /* ══════════════════════════════════════════
-   PICKER  — simple panel overlay, no coords needed
-   Works perfectly regardless of zoom/pan state
+   PICKER
 ══════════════════════════════════════════ */
 let activePicker = null;
 
@@ -573,7 +498,6 @@ function showPicker(loc) {
   loc.relatos.forEach((rel, i) => {
     const color = AVATAR_COLORS[i % AVATAR_COLORS.length];
     const initials = rel.autor.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-
     const item = document.createElement("div");
     item.className = "picker-item";
     item.innerHTML = `
@@ -583,11 +507,7 @@ function showPicker(loc) {
         <div class="picker-titulo">${rel.titulo}</div>
       </div>
       <div class="picker-arrow">›</div>`;
-
-    item.addEventListener("click", () => {
-      closePicker();
-      showPopup(rel, loc.lugar, loc);
-    });
+    item.addEventListener("click", () => { closePicker(); showPopup(rel, loc.lugar, loc); });
     list.appendChild(item);
   });
 
@@ -597,15 +517,14 @@ function showPicker(loc) {
 function closePicker() {
   document.getElementById("picker-overlay").classList.remove("active");
 }
-
 document.getElementById("picker-overlay").addEventListener("click", function(e) {
   if (e.target === this) closePicker();
 });
 
 /* ══════════════════════════════════════════
-   POPUP  (z-index 600, above everything)
+   POPUP
 ══════════════════════════════════════════ */
-let popupSourceLoc = null;  // so "back" button can re-open picker
+let popupSourceLoc = null;
 
 function showPopup(rel, lugar, sourceLoc) {
   popupSourceLoc = sourceLoc;
@@ -615,7 +534,6 @@ function showPopup(rel, lugar, sourceLoc) {
   const body = document.getElementById("popup-body");
   body.textContent = rel.texto;
   body.scrollTop = 0;
-  // Show back button only if came from picker
   document.getElementById("popup-back").style.display = sourceLoc ? "block" : "none";
   document.getElementById("overlay").classList.add("active");
 }
@@ -636,11 +554,8 @@ document.getElementById("overlay").addEventListener("click", function(e) {
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    if (document.getElementById("overlay").classList.contains("active")) {
-      closePopup();
-    } else {
-      closePicker();
-    }
+    if (document.getElementById("overlay").classList.contains("active")) closePopup();
+    else closePicker();
   }
 });
 </script>
