@@ -39,7 +39,10 @@ header p{font-size:.78rem;color:var(--dim);margin-top:4px;letter-spacing:.08em;t
 #picker-sub{font-size:.72rem;color:var(--dim);margin-top:3px;letter-spacing:.05em}
 #picker-close-x{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#7aafcc;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
 #picker-close-x:hover{background:var(--gold);color:#0b1e2d}
-#picker-list{padding:.5rem .6rem .65rem}
+#picker-list{padding:.5rem .6rem .65rem;max-height:60vh;overflow-y:auto}
+#picker-list::-webkit-scrollbar{width:4px}
+#picker-list::-webkit-scrollbar-track{background:transparent}
+#picker-list::-webkit-scrollbar-thumb{background:#1e4a60;border-radius:2px}
 .picker-item{display:flex;align-items:center;gap:12px;padding:.6rem .7rem;border-radius:9px;cursor:pointer;transition:background .14s;border:1px solid transparent;margin-bottom:3px}
 .picker-item:last-child{margin-bottom:0}
 .picker-item:hover{background:#112230;border-color:#1e4a60}
@@ -95,7 +98,7 @@ footer{text-align:center;padding:.6rem;font-size:.68rem;color:#2a5070;letter-spa
   <div class="leg"><div class="leg-dot" style="background:#4fc3e8"></div>5+ narraciones</div>
 </div>
 
-<footer>16 narraciones · 11 destinos · Galileo Séptimo A · 2025–2026</footer>
+<footer id="footer-count">18 narraciones · 13 destinos · Galileo Séptimo A · 2025–2026</footer>
 
 <!-- PICKER -->
 <div id="picker-overlay">
@@ -128,7 +131,7 @@ footer{text-align:center;padding:.6rem;font-size:.68rem;color:#2a5070;letter-spa
 
 <script>
 /* ══════════════════════════════════════════
-   DATA — 16 narraciones, 11 destinos
+   DATA — 18 narraciones, 13 destinos
 ══════════════════════════════════════════ */
 const narrativas = [
   {
@@ -138,7 +141,7 @@ const narrativas = [
       { autor:"Juani", titulo:"Paseo de fin de año 2025",
         texto:`Un martes 11 de noviembre de 2025 llegamos a la plaza Artigas a las 8 am aproximadamente y salimos a las 8:40 am. Llegamos al hotel a las 10am, nos fuimos hacia la recepción, esperamos 20 minutos, y después pusimos nuestras cosas en la habitación. Posterior a eso nos fuimos a jugar al fútbol y nos divertimos, nos cansamos un poco, después fuimos a almorzar. Yo comí un pollo con papas, dsp de comer exploramos el hotel y lo penúltimo que hicimos fue ir al parque a jugar un poco y lo último que hicimos fue ir a un 'cine'.
 
-En el segundo día lo que hicimos fue comer bastante helado, ir al baño y dsp nos fuimos a jugar al fútbol con unos chicos de otras escuelas y dsp fuimos a las piscinas, tuvimos como una hora. Dsp de las piscinas nos fuimos a unos toboganes que estuvimos como 1:30 aprox, dsp de los toboganes nos comimos unas gomitas que nos había regalado la mae y dsp merendamos y nos fuimos a jugar al fútbol otra vez y casi nos pegan una patada a mí y al Santi pero nos arreglamos y pudimos ganar. Un niño se enojó y nos dijo '¿qué te pasa salame?' y justo vino la directora de la escuela de ellos porque había un niño que se sentía mal. Después de eso nos fuimos a comer alguito y nos volvimos hacia la plaza Artigas.` },
+En el segundo día lo que hicimos fue comer bastante helado, ir al baño y dsp nos fuimos a jugar al fútbol con unos chicos de otras escuelas y dsp fuimos a las piscinas, tuvimos como una hora. Dsp de las piscinas nos fuimos a unos toboganes que estuvimos como 1:30 aprox, dsp de los toboganes nos comimos unas gomitas que nos había regalado la mae y dsp merendamos y nos fuimos a jugar al fútbol otra vez. Casi nos pegan una patada a mí y al Santi pero nos arreglamos y pudimos ganar. Un niño se enojó y nos dijo '¿qué te pasa salame?' y justo vino la directora de la escuela de ellos porque había un niño que se sentía mal. Después de eso nos fuimos a comer alguito y nos volvimos hacia la plaza Artigas.` },
       { autor:"Gonzalo", titulo:"Parque UTE",
         texto:`Un día tranquilo, el 11 de noviembre de 2025, fuimos toda la clase de sexto al PARQUE UTE. Nos subimos en la Plaza Artigas a una camioneta que nos llevó al Parque UTE; en el viaje conversamos y nos divertimos. Luego de llegar fuimos a hacer el check in, luego pasamos un rato en las habitaciones y fuimos a comer, el menú del día eran ravioles o pollo frito.
 
@@ -172,7 +175,7 @@ Cuando llegamos, dejamos nuestro equipaje bajo un árbol porque todavía no esta
 
 Cuando entramos a las habitaciones, nos cambiamos y nos metimos a las piscinas, estaban calentitas. Luego de eso, nos cambiamos y exploramos; había un mirador que te llevaba al parque y estaba súper lindo todo.
 
-Hay una tiendita con unas máquinas de peluches que cuando jugué muchas partidas no saqué ninguno, entonces aproveché que estaba rota y agarré unos con la mano. Luego comimos otra vez y nos volvimos a meter a la piscina, pero de noche, por las doce de la noche fui al cine que estaba muy bueno.
+Hay una tiendita con unas máquinas de peluches que cuando jugué muchas partidas no saqué ninguno, entonces aproveché que estaba rota y agarré unos con la mano. Luego comimos otra vez y nos volvimos a meter a la piscina, pero de noche. Por las doce de la noche fui al cine que estaba muy bueno.
 
 En fin, me encantó todo el viaje.` }
     ]
@@ -224,13 +227,11 @@ En el primer día fuimos a Temaikén, vimos muchos animales y lo recorrimos en d
 
 Al otro día nos fuimos a recorrer con Leonardo, el papá de Julia (una amiga que me hice en el viaje) y mi mamá. Comimos en Mc Donald's, hicimos compras, luego nos fuimos al hotel. Más tarde nos fuimos a San Clemente del Tuyú. Cuando llegamos cenamos y subimos a la habitación. Como hacía mucho frío en esa pedimos que nos cambiaran.
 
-Al levantarnos fuimos a comprar unas capas porque llovía para poder ir a Mundo Marino. Durante la estadía en el parque llovió en varios momentos. En algunas atracciones no se pudo disfrutar todo, en otras sí. Vimos varios shows de animales. Cuando volvimos al hotel, salimos a comprar para merendar ya que nos quedábamos una noche más allí.
+Al levantarnos fuimos a comprar unas capas porque llovía para poder ir a Mundo Marino. Durante la estadía en el parque llovió en varios momentos. En algunas atracciones no se pudo disfrutar todo, en otras sí. Vimos varios shows de animales.
 
-Nos levantamos y desayunamos en el ómnibus camino al Parque de la Costa. Durante el viaje jugué con mi amiga, hablamos de muchas cosas y disfruté de mirar los paisajes. Cuando llegamos miramos los juegos que había y decidimos ir a la casa de las momias que es similar a la casa del terror. Había que recorrerla y no se podían usar celulares dentro. Más tarde nos subimos a una montaña rusa, a un pulpo giratorio y al barco pirata.
+Nos levantamos y desayunamos en el ómnibus camino al Parque de la Costa. Cuando llegamos miramos los juegos que había y decidimos ir a la casa de las momias que es similar a la casa del terror. Más tarde nos subimos a una montaña rusa, a un pulpo giratorio y al barco pirata.
 
-Finalmente partimos a Uruguay. Paramos en un parador donde bajamos todos para cenar y comprar chucherías. Cuando nos subimos habían puesto una película, pero era aburrida, por lo que cuando arrancamos me dormí. Ya en Montevideo, llegamos a Tres Cruces y ahí desayunamos y luego nos tomamos el ómnibus a Piriápolis.
-
-Al llegar nos estaba esperando mi abuela para recibirnos y llevarnos a casa. ¡Disfruté mucho el viaje! Se terminó la aventura. Ojalá hayan disfrutado esta historia tanto como yo. ¡FIN!` },
+Finalmente partimos a Uruguay. Paramos en un parador donde bajamos todos para cenar y comprar chucherías. Ya en Montevideo, llegamos a Tres Cruces y ahí desayunamos y luego nos tomamos el ómnibus a Piriápolis. Al llegar nos estaba esperando mi abuela. ¡Disfruté mucho el viaje! ¡FIN!` },
       { autor:"Máximo", titulo:"Mendoza (vía Buenos Aires)",
         texto:`Voy a suponer que si estás leyendo esto es que querés viajar. Eran vacaciones de julio y mis padres habían decidido irse de vacaciones a Mendoza, Argentina, con un par de familias que son amigas. Pero mis padres tenían otra idea, y esa era pasar cuatro días en la capital de Argentina, Buenos Aires.
 
@@ -246,13 +247,13 @@ El lugar de la casa era un barrio privado que creo que está muy cerca de la pla
     lat:-32.89, lon:-68.84,
     relatos:[
       { autor:"Máximo", titulo:"Mendoza",
-        texto:`Eran vacaciones de julio y mis padres habían decidido irse de vacaciones a Mendoza, Argentina, con un par de familias que son amigas. Primero pasamos cuatro días en Buenos Aires.
+        texto:`Eran vacaciones de julio. Mis padres habían decidido ir a Mendoza con familias amigas, pero primero pasamos cuatro días en Buenos Aires.
 
-Al cuarto día después de almorzar fuimos al aeropuerto para ir a Mendoza. Desde ese momento todo fue de Guatemala a Guatepeor. Si nos íbamos a las 5:00 pm, salimos a las 8:00 pm. Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. Llegamos alrededor de la 1:00 am.
+Al cuarto día después de almorzar fuimos al aeropuerto. Desde ese momento todo fue de Guatemala a Guatepeor: si nos íbamos a las 5:00 pm, salimos a las 8:00 pm. Cuando por fin llegamos a Mendoza, alquilamos un auto y nos fuimos a la casa donde estaban nuestros amigos. El camino estaba hasta los topes de camiones. Llegamos alrededor de la 1:00 am.
 
-Al día siguiente pasó algo muy raro: la ventana de un auto estaba rota, eso no nos detuvo para ir a esquiar y visitar el Aconcagua. Ese mismo día fuimos a la ciudad de Mendoza a dormir y reparar el vidrio del auto. El día siguiente también lo pasamos paseando por la ciudad, pero el siguiente nos fuimos a la última casa antes de irnos; en el camino visitamos un salar gigante y una represa muy grande.
+Al día siguiente la ventana de un auto estaba rota. Eso no nos detuvo para ir a esquiar y visitar el Aconcagua. Ese mismo día fuimos a la ciudad de Mendoza a dormir y reparar el vidrio del auto. El día siguiente también lo pasamos paseando por la ciudad, pero el siguiente nos fuimos a la última casa; en el camino visitamos un salar gigante y una represa muy grande.
 
-El lugar de la casa era un barrio privado que creo que está muy cerca de la playa, así que las casas estaban pensadas para que se usaran en verano, por eso algunas ventanas no cerraban. Esa noche hicieron -4 grados. Ese día nos tomamos un avión hacia Buenos Aires, luego un buque y llegamos a nuestro querido Uruguay.` }
+La casa era en un barrio privado pensado para verano, por eso algunas ventanas no cerraban. Esa noche hicieron -4 grados. Ese día nos tomamos un avión hacia Buenos Aires, luego un buque y llegamos a nuestro querido Uruguay.` }
     ]
   },
   {
@@ -318,35 +319,61 @@ Cuando faltaba un día para irnos hice llamada con mis amigas para arreglar el b
 
 Nos presentamos, luego nos cambiamos de ropa y muy emocionados fuimos a recorrer el lugar. Cuando terminamos de recorrer surgió la primera actividad: era hacer un circuito en el aire. Nos pusieron los arneses y empezamos a escalar. La verdad los obstáculos estaban bastante difíciles, pero logré pasarlos a todos.
 
-Al finalizar decidimos jugar a las escondidas, atrapada y distintas actividades al aire libre. Al rededor de unas tres horas se hizo la hora del almuerzo, comimos milanesas con puré y de postre un helado palito.
+Al finalizar decidimos jugar a las escondidas, atrapada y distintas actividades al aire libre. Al rededor de unas tres horas se hizo la hora del almuerzo, comimos milanesas con puré y de postre un helado palito. Fuimos a dejar nuestros bolsos a nuestras respectivas habitaciones. Cuando salimos nos dijeron que teníamos que ir a juntar palitos porque a la noche había una sorpresa.
 
-Fuimos a dejar nuestros bolsos a nuestras respectivas habitaciones. Cuando salimos nos dijeron que teníamos que ir a juntar palitos porque a la noche había una sorpresa. Continuamos haciendo juegos más o menos 1 hora más, y llegó la hora de la piscina. En ella jugamos juegos bajo el agua, voley, escuchamos música y bailamos.
+Llegó la hora de la piscina, nos tocaba 1 hora y media. En ella jugamos juegos bajo el agua, voley, escuchamos música y bailamos. Salimos del agua, nos fuimos a cambiar, y luego a merendar: cereales, pan, jugos, galletas, bizcochos, café con leche y chocolatada.
 
-Salimos del agua, nos fuimos a cambiar, y luego a merendar. Merendamos cereales, pan, jugos, galletas, bizcochos, café con leche y chocolatada. Cuando terminamos nos tocaba rato libre, nos llevaron a una sala donde había ping pong, pelota de voley, basket, y futbol.
+Cuando empezó a oscurecer nos fuimos a bañar. Cuando nos dirigimos hacia afuera nos encontramos con una enorme fogata que habían hecho con los palos que habíamos juntado anteriormente. Mientras estábamos comiendo malvaviscos, logramos ver una mulita corriendo detrás de unos árboles. Llegó la hora de la cena: fideos con tuco riquísimos, y de postre un flan también muy rico.
 
-Cuando empezó a oscurecer nos fuimos a bañar. Cuando nos dirigimos hacia afuera nos encontramos con una enorme fogata, que habían hecho con los palos que habíamos juntado anteriormente. Mientras estábamos comiendo malvaviscos, logramos ver una mulita corriendo detrás de unos árboles. Llegó la hora de la cena, fuimos adentro y cenamos fideos con tuco que estaban riquísimos, y de postre un flan también muy rico.
+Llegó la hora de ir a dormir supuestamente para los padres, pero nosotros ya teníamos planeada la mejor pijamada de la historia. Nuestro plan: cuando los padres se fueran a dormir, sacar los colchones de las camas y llevarlos hasta el living. Obviamente nuestro plan salió perfectamente. La noche empezó contando secretos, después un amigo se le confesó a una amiga, seguimos con peleas de almohada. Como estábamos haciendo mucho ruido, el padre de un compañero nos vino a decir que hagamos silencio. Dijimos sí sí… claramente no duró ni siete segundos, porque en el momento que se fue nos empezamos a matar de la risa.
 
-Llegó la hora de ir a dormir supuestamente para los padres, pero nosotros ya teníamos planeada la mejor pijamada de la historia. Nuestro plan era que cuando los padres se fueran a dormir, ir a nuestras habitaciones, sacar los colchones de las camas, y llevarlos hasta el living. Obviamente nuestro plan salió perfectamente. Primero organizamos los colchones en el piso, después las niñas fueron a sus habitaciones y se pusieron los pijamas, los varones como son algo asquerositos se quedaron con el mismo short y remera.
+Como habíamos llevado sobres de dormir nos metimos adentro de ellos y empezamos a rodar por el piso haciendo carreras. Una amiga había llevado maquillaje, entonces cada una empezó a maquillar a un varón, para después hacer una votación de quien había quedado mejor.
 
-La noche empezó contando secretos, después un amigo se le confesó a una amiga, seguimos con peleas de almohada. Como estábamos haciendo mucho ruido el padre de un compañero nos vino a decir que hagamos silencio y que nos fuéramos a dormir. Nosotros dijimos sí sí, e hicimos silencio, claramente no duró ni siete segundos, porque en el momento que se fue nos empezamos a matar de la risa.
+Eran casi las 5AM. A las 7:30AM nos acordamos que nos iban a despertar a las 8AM. El problema: no habíamos dormido nada. Organizamos el living —había colchones por todos lados, sobres de dormir uno arriba del otro, sábanas en el piso, hasta un cepillo de dientes. Fuimos a desayunar: tostadas, bizcochos y jugo de naranja.
 
-Como habíamos llevado sobres de dormir nos metimos adentro de ellos y empezamos a rodar por el piso haciendo carreras de quien llegaba más rápido de un lado al otro. Una amiga había llevado maquillaje, entonces cada una empezó a maquillar a un varón, para después hacer una votación de quien había quedado mejor, luego hablamos pila de rato todos juntos.
+Primera actividad: arco y flecha. Mientras unos compañeros tiraban la flecha vimos un zorro pasando por detrás de los tableros.
 
-Eran casi las 5AM. A las 7:30AM nos acordamos que nos iban a despertar a las 8AM. Cual era el problema: que no habíamos dormido nada. 5 minutos después escuchamos pasos y vimos que los papás de nuestros compañeros ya estaban levantados, vestidos y lisitos para ir a desayunar.
+Cuando terminamos nos llevaron a un gran bosque donde había 8 símbolos ubicados en distintos árboles. Teníamos hasta las 12:30 para encontrarlos todos. Llevamos casi 1 hora y nomás teníamos 4. Todo cambió cuando un amigo vino corriendo gritando que había visto una serpiente. Nos guió hasta encontrarla. No había nada… pero entonces escuchamos un ruido y la vimos enrollada bajo unas hojas. Toda la clase se pegó un susto y salimos corriendo.
 
-Primero organizamos el living —estaba más o menos dado vuelta: había colchones por todos lados, sobres de dormir uno arriba del otro, nuestras sábanas estaban en el piso, había literalmente de todo, hasta un cepillo de dientes. Cuando terminamos de organizar todo ese desorden, por fin nos pudimos ir a cambiar. Fuimos a desayunar, comimos tostadas, bizcochos y jugo de naranja.
+A almorzar: hamburguesas con papas fritas. Luego nos tiramos de la tirolesa más larga unas 4 veces cada uno, y después hicimos un circuito con agua abajo.
 
-Nuestra primera actividad fue arco y flecha. Mientras unos compañeros estaban tirando la flecha vimos un zorro pasando por detrás de los tableros. Hicimos 3 rondas de arco y flecha.
+Ya eran casi las 17:30, fuimos a merendar y a armar los bolsos. Jugamos al chancho va y cuando íbamos en la quinta ronda escuchamos un bocinazo: era el bondi. Nos despedimos de todos los del campamento y agradecimos mucho.` }
+    ]
+  },
+  {
+    id:"brasil-bombinhas", lugar:"Bombinhas / Praia da Rosa, Brasil",
+    lat:-27.18, lon:-48.50,
+    relatos:[
+      { autor:"Francisco", titulo:"Brasil",
+        texto:`Hola soy Francisco y les voy a contar de mis vacaciones.
 
-Cuando terminamos nos dijeron que nos iban a llevar a un parte que todavía no habíamos ido. Cuando llegamos al lugar vimos un gran bosque. Nos informaron de que en ese bosque había 8 símbolos ubicados en distintos árboles. Eran las 11AM y nos dijeron que a las 12:30 teníamos que tener todos los símbolos.
+Martes: después de un día largo de liceo e inglés llegué a mi casa para hacer las maletas y aprontar otras cosas, luego comimos y nos fuimos a dormir.
 
-Nos adentramos en el bosque en busca de esos 8 símbolos. Llevamos casi 1 hora y nomás teníamos 4 símbolos ubicados, yo ya me estaba aburriendo; pero todo cambió cuando escuché que un amigo mío venía corriendo y gritando que había visto una serpiente. Nos guió hasta encontrarla. Cuando llegamos al lugar donde supuestamente estaba la serpiente no había absolutamente nada, nos estábamos volviendo decepcionados, pero... escuchamos un ruido y la vimos enrollada bajo unas hojas. Toda la clase se pegó un susto y salimos corriendo hasta encontrar a los profes.
+Miércoles 5:30 AM: mi padre me levanta y yo con sueño pero con emoción me visto rápido y ¡ya estamos prontos para el viaje! Como estaba cansado me dormí enseguida.
 
-Ya era la hora de almorzar, nos lavamos las manos y llegó la comida: unas hamburguesas con papas fritas. Aunque ya nos habíamos tirado de varias tirolesas todavía no nos habíamos tirado de la más larga; nos pusieron los arneses y nos tiramos como unas 4 veces cada uno. Como teníamos los arneses puestos los aprovechamos y fuimos a un circuito, que no era solo en el aire sino que abajo de nosotros había agua.
+Primera parada, 9:30AM: una estación en Treinta y Tres, desayunamos y a la ruta.
 
-Se nos había pasado el tiempo volando, ya eran casi las 17:30, entonces fuimos a merendar: galletas, frutas, tortas y chocolatada. Terminamos de comer y nos avisaron que teníamos que ir aprontando los bolsos porque aproximadamente en 2 horas llegaba el bondi. Fuimos a los cuartos, ordenamos todo y luego salimos afuera.
+11:15AM: me despiertan en una ciudad ya en Brasil, paramos en un parador para almorzar, comimos como unas empanadas pero con masa rara. Después de viajar mucho, ya de noche fuimos a un hotel en Torres. Subimos a nuestra habitación y descansamos un poco. Luego fuimos a cenar a un tenedor libre con pizzas dulces, agridulces y saladas. Luego volvimos al hotel y nos dormimos.
 
-Jugamos al chancho va y cuando íbamos en la quinta ronda escuchamos un bocinazo: era el bondi. Nos despedimos de todos los del campamento y agradecimos mucho.` }
+Jueves: nos despertamos temprano para poder viajar más. Llegamos a Praia da Rosa, fuimos directo a la playa con unos amigos y luego paseamos. Como teníamos hambre pasamos por una panadería para almorzar y compramos empanadas. Después viajamos sin parar hasta Bombinhas y descansamos en nuestro apartamento. Entre todos los amigos fuimos a cenar a un restaurante.
+
+Viernes: vamos a Bombinhas para pasear y me compré unas cosas. El resto de los días hicimos lo mismo, yendo a la playa y paseando, hasta el viernes que ya estábamos volviendo a Uruguay. Pasamos por un free shop, me compré comida y cosas, y seguimos viaje hasta casa.` }
+    ]
+  },
+  {
+    id:"termas-arapey", lugar:"Termas del Arapey, Uruguay",
+    lat:-30.97, lon:-57.52,
+    relatos:[
+      { autor:"Lautaro", titulo:"Las Termas",
+        texto:`Hola, este fue mi viaje a las Termas del Arapey y pensé que iba a ser el mejor viaje sin incidentes.
+
+Todo arranca en la estación de servicio en Aznarez esperando a mis tíos. Cuando llegó mi último tío nos fuimos para el camping Andresito y dormimos ahí. A las 7:25 pm llegamos y mientras mis tíos y mis padres armaban el campamento, mi primo y yo nos fuimos a jugar fútbol y nos hicimos un amigo de San Nicolás, Argentina.
+
+Al día siguiente fuimos a las piscinas y jugamos fútbol. El lunes mi primo se pegó un porrazo en bici y yo también. Nos fuimos al campamento sangrando y nos preguntaban qué nos pasó. Después nos fuimos a las piscinas con mis tíos pero mi primo y yo no nos pudimos meter porque nos ardían algunas partes del cuerpo. Luego volvimos al campamento y me puse a jugar fútbol con mi hermana, que chillaba por el dolor en la rodilla.
+
+Al día siguiente nos fuimos e hicimos todo a la vuelta: dormir en Andresito y también parar en la estación de servicio en Aznarez para despedirnos con todos mis tíos y primos.
+
+Fin.` }
     ]
   }
 ];
@@ -385,7 +412,6 @@ const zoom = d3.zoom()
     const t = event.transform;
     currentK = t.k;
     rootG.attr("transform", t);
-    // counter-scale pins so they stay visually the same size
     pinsG.selectAll(".pin-group").each(function() {
       const [px, py] = d3.select(this).datum();
       d3.select(this).attr("transform", `translate(${px},${py}) scale(${1 / currentK})`);
@@ -405,13 +431,15 @@ document.getElementById("btn-reset")  .addEventListener("click", () => svg.trans
 /* ══════════════════════════════════════════
    LOAD MAP
 ══════════════════════════════════════════ */
-const SA = new Set(["032","068","076","152","170","218","328","600","604","740","858","862","254"]);
+const SA = new Set(["032","068","076","152","170","218","328","600","604","740","858","862","254","076"]);
 
 fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
   .then(r => r.json())
   .then(world => {
     const countries = topojson.feature(world, world.objects.countries);
-    const sa = countries.features.filter(f => SA.has(String(f.id).padStart(3, "0")));
+    // Show all SA countries + Brazil prominently
+    const SA_IDS = new Set(["032","068","076","152","170","218","328","600","604","740","858","862","254"]);
+    const sa = countries.features.filter(f => SA_IDS.has(String(f.id).padStart(3, "0")));
 
     const grat = d3.geoGraticule().step([10, 10]);
     mapG.append("path").datum(grat())
@@ -424,8 +452,8 @@ fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
     mapG.append("path")
       .datum(topojson.mesh(world, world.objects.countries,
         (a, b) => a !== b &&
-          SA.has(String(a.id).padStart(3, "0")) &&
-          SA.has(String(b.id).padStart(3, "0"))))
+          SA_IDS.has(String(a.id).padStart(3, "0")) &&
+          SA_IDS.has(String(b.id).padStart(3, "0"))))
       .attr("d", pathGen).attr("fill", "none")
       .attr("stroke", "#2e6040").attr("stroke-width", 0.5);
 
@@ -440,7 +468,7 @@ fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
 /* ══════════════════════════════════════════
    PINS
 ══════════════════════════════════════════ */
-const AVATAR_COLORS = ["#4fc3e8","#e8b84b","#e8480c","#6dd49a","#c97ef5","#f07c7c","#85c1e9"];
+const AVATAR_COLORS = ["#4fc3e8","#e8b84b","#e8480c","#6dd49a","#c97ef5","#f07c7c","#85c1e9","#ffa07a"];
 
 function buildPins() {
   narrativas.forEach(loc => {
@@ -494,7 +522,6 @@ function showPicker(loc) {
   document.getElementById("picker-place").textContent = "📍 " + loc.lugar;
   const list = document.getElementById("picker-list");
   list.innerHTML = "";
-
   loc.relatos.forEach((rel, i) => {
     const color = AVATAR_COLORS[i % AVATAR_COLORS.length];
     const initials = rel.autor.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -510,7 +537,6 @@ function showPicker(loc) {
     item.addEventListener("click", () => { closePicker(); showPopup(rel, loc.lugar, loc); });
     list.appendChild(item);
   });
-
   document.getElementById("picker-overlay").classList.add("active");
 }
 
